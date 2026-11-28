@@ -56,6 +56,7 @@ button:disabled{opacity:.5;cursor:default}
       <button data-t="reports" aria-pressed="true">신고 <span id="rc"></span></button>
       <button data-t="guestbook" aria-pressed="false">방명록</button>
       <button data-t="photos" aria-pressed="false">사진</button>
+      <button data-t="letters" aria-pressed="false">편지</button>
       <button data-t="stones" aria-pressed="false">추모비</button>
     </div>
     <section class="card"><div id="list"></div></section>
@@ -94,10 +95,10 @@ $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 
 async function count(t, f) { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); const { count: n } = await q; return n || 0; }
 async function stats() {
-  const [st, gb, ph, cd, rp] = await Promise.all([count('stones', q => q.eq('example', false)), count('guestbook'), count('photos'), count('candles'), count('reports')]);
+  const [st, gb, ph, cd, rp, lt] = await Promise.all([count('stones', q => q.eq('example', false)), count('guestbook'), count('photos'), count('candles'), count('reports'), count('letters')]);
   $('rc').textContent = rp ? `(${rp})` : '';
   $('stats').textContent = '';
-  [['세운 추모비', st], ['방명록', gb], ['추억 사진', ph], ['켜진 촛불', cd], ['신고', rp]].forEach(([k, v]) => { const d = el('div', 'stat'); d.append(el('b', '', v.toLocaleString())); d.append(el('span', 'muted', k)); $('stats').append(d); });
+  [['세운 추모비', st], ['방명록', gb], ['추억 사진', ph], ['하늘 편지', lt], ['켜진 촛불', cd], ['신고', rp]].forEach(([k, v]) => { const d = el('div', 'stat'); d.append(el('b', '', v.toLocaleString())); d.append(el('span', 'muted', k)); $('stats').append(d); });
 }
 
 async function setHidden(table, id, hidden, btn) {
@@ -125,21 +126,21 @@ async function draw() {
     const { data: reps } = await sb.from('reports').select('*').order('created_at', { ascending: false }).limit(300);
     const groups = new Map();
     (reps || []).forEach(r => { const k = r.target_table + ':' + r.target_id; if (!groups.has(k)) groups.set(k, { table: r.target_table, id: r.target_id, n: 0, last: r.created_at }); groups.get(k).n++; });
-    const byTable = { stones: [], guestbook: [], photos: [] };
+    const byTable = { stones: [], guestbook: [], photos: [], letters: [] };
     groups.forEach(g => byTable[g.table].push(g.id));
     const look = {};
     for (const t of Object.keys(byTable)) if (byTable[t].length) { const { data } = await sb.from(t).select('*').in('id', byTable[t]); (data || []).forEach(x => look[t + ':' + x.id] = x); }
     L.textContent = '';
     if (!groups.size) { L.append(el('div', 'empty', '신고가 없어요 🙂')); return; }
     groups.forEach((g, k) => {
-      const x = look[k]; const name = { stones: '추모비', guestbook: '방명록', photos: '사진' }[g.table];
+      const x = look[k]; const name = { stones: '추모비', guestbook: '방명록', photos: '사진', letters: '편지' }[g.table];
       const clear = el('button', '', '신고 지우기');
       clear.onclick = async () => { clear.disabled = true; await sb.from('reports').delete().eq('target_table', g.table).eq('target_id', g.id); draw(); stats(); };
       if (!x) { L.append(row({ title: '(이미 지워진 ' + name + ')', tags: [['rep', `신고 ${g.n}`]], table: g.table, id: g.id, hidden: false, extra: clear })); return; }
       L.append(row({
         img: g.table === 'photos' ? photoUrl(x.path) : (g.table === 'stones' && x.photo_path ? photoUrl(x.photo_path) : null),
-        title: g.table === 'guestbook' ? x.name + ' · ' + when(x.created_at) : g.table === 'photos' ? (x.caption || '(설명 없음)') : x.name + ' (' + x.passed_on + ')',
-        body: g.table === 'guestbook' ? x.body : '',
+        title: g.table === 'guestbook' ? x.name + ' · ' + when(x.created_at) : g.table === 'letters' ? 'To. ' + x.to_name + ' · From. ' + (x.from_name || '익명') : g.table === 'photos' ? (x.caption || '(설명 없음)') : x.name + ' (' + x.passed_on + ')',
+        body: g.table === 'guestbook' || g.table === 'letters' ? x.body : '',
         tags: [[ '', name ], ['rep', `신고 ${g.n}`]], table: g.table, id: g.id, hidden: x.hidden, extra: clear
       }));
     });
@@ -147,6 +148,10 @@ async function draw() {
     const { data } = await sb.from('guestbook').select('*, stones(name)').order('created_at', { ascending: false }).limit(150);
     L.textContent = ''; if (!data || !data.length) { L.append(el('div', 'empty', '아직 글이 없어요')); return; }
     data.forEach(x => L.append(row({ title: x.name + ' → ' + (x.stones ? x.stones.name : '?') + ' · ' + when(x.created_at), body: x.body, table: 'guestbook', id: x.id, hidden: x.hidden })));
+  } else if (tab === 'letters') {
+    const { data } = await sb.from('letters').select('*').order('created_at', { ascending: false }).limit(150);
+    L.textContent = ''; if (!data || !data.length) { L.append(el('div', 'empty', '아직 편지가 없어요')); return; }
+    data.forEach(x => L.append(row({ title: 'To. ' + x.to_name + ' · From. ' + (x.from_name || '익명') + ' · ' + when(x.created_at), body: x.body, table: 'letters', id: x.id, hidden: x.hidden })));
   } else if (tab === 'photos') {
     const { data } = await sb.from('photos').select('*, stones(name)').order('created_at', { ascending: false }).limit(100);
     L.textContent = ''; if (!data || !data.length) { L.append(el('div', 'empty', '아직 사진이 없어요')); return; }
