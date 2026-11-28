@@ -109,6 +109,24 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 .sec{font-family:"Gowun Batang",serif;font-size:15px;margin:4px 0 0}
 .ppl{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#20253d;border-radius:12px;padding:8px 12px;font-size:14px}
 .ppl button{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:var(--ink);font:13px "Gowun Dodum",sans-serif;padding:6px 10px;cursor:pointer}
+.cer{border-radius:14px;padding:12px 14px;display:grid;gap:8px;background:linear-gradient(135deg,#2c2550,#20253d);border:1px solid rgba(255,196,107,.35)}
+.cer.live{background:linear-gradient(135deg,#5a3a1a,#2c2550);border-color:var(--flame);box-shadow:0 0 24px rgba(255,196,107,.25)}
+.cer b{font-family:"Gowun Batang",serif;font-size:16px}
+.cer small{color:var(--mute);font-size:12.5px}
+.cer .row{display:flex;gap:6px;flex-wrap:wrap}
+.cer button{border:1px solid rgba(255,196,107,.5);border-radius:999px;background:rgba(255,196,107,.12);color:var(--flame);font:13.5px "Gowun Dodum",sans-serif;padding:7px 12px;cursor:pointer}
+.cer button.main{background:var(--flame);color:#2a1a06;font-weight:700}
+.cerf{display:grid;gap:8px}
+.cerf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cerf[hidden]{display:none}
+.sh-body input[type=date],.sh-body input[type=time]{color-scheme:dark}
+#silence{position:fixed;inset:0;z-index:35;display:grid;place-items:center;align-content:center;gap:14px;background:rgba(6,8,18,.78);text-align:center;padding:24px;transition:opacity .8s}
+#silence[hidden]{display:none}
+#silence .fl{width:18px;height:34px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffc46b 45%,#ff8a3d);box-shadow:0 0 40px 14px rgba(255,196,107,.45);animation:fk 1.4s ease-in-out infinite alternate;margin:0 auto}
+#silence b{font-family:"Gowun Batang",serif;font-size:22px}
+#silence span{color:var(--mute);font-size:14px}
+#silence em{font-style:normal;font-size:40px;color:var(--flame);font-variant-numeric:tabular-nums}
+#silence button{border:1px solid rgba(255,255,255,.25);border-radius:999px;background:none;color:var(--mute);font:13px "Gowun Dodum",sans-serif;padding:8px 14px;cursor:pointer;justify-self:center}
 #fade{position:fixed;inset:0;background:#0b0e1c;opacity:0;pointer-events:none;transition:opacity .35s;z-index:30}
 #fade.on{opacity:1}
 .placeb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;background:#f3ead8;color:#2a1a06;font:700 14px "Gowun Dodum",sans-serif;padding:11px 16px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
@@ -157,12 +175,14 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 <section class="sheet" id="sheet" hidden aria-label="콩이의 자리">
   <div class="sh-top"><b class="stt" id="shTitle">콩이의 자리</b><button class="tab" data-t="gb">방명록</button><button class="tab" data-t="ph">추억 사진</button><button class="x" id="shX">닫기 ✕</button></div>
   <div class="sh-body" id="shGb">
+    <div id="cerBox" style="display:grid;gap:8px"></div>
+    <form class="cerf" id="cerForm" hidden><b style="font-family:'Gowun Batang',serif">🕯️ 온라인 추모식 열기</b><input id="cerTitle" maxlength="30" placeholder="예: 콩이 1주기 추모식" required><div class="two"><input type="date" id="cerDate" required aria-label="날짜"><input type="time" id="cerTime" required value="21:00" aria-label="시간"></div><input id="cerHost" maxlength="12" placeholder="여는 사람 (예: 콩이 엄마)"><button class="go">추모식 만들고 초대 링크 받기</button><p class="note" style="margin:0">정한 시간이 되면 링크를 받은 가족·친구가 이 추모비 앞에 함께 모여 촛불을 켜고 1분간 묵념해요.</p></form>
     <form id="gbForm"><input id="gbName" maxlength="12" placeholder="이름 (예: 보리맘)" required><textarea id="gbText" rows="3" maxlength="200" placeholder="콩이에게 한마디 남겨주세요" required></textarea><button class="go">남기기</button></form>
     <p class="note" id="gbNote"></p>
     <div id="gbList" style="display:grid;gap:8px"></div>
     <div class="sh-foot"><button type="button" class="share" id="shareBtn">🔗 이 추모비 공유하기</button><span id="stRep"></span></div>
   </div>
-  <div class="sh-body" id="shMem" hidden><p class="note" style="margin:0">기억의 집에는 오늘 기일을 맞은 아이들과 새로 마을에 온 아이들이 모여 있어요. 누르면 그 추모비 앞으로 가요.</p><h3 class="sec">🕯️ 오늘 기일인 아이들</h3><div class="zl" id="memToday"></div><h3 class="sec">🌱 새로 온 아이들</h3><div class="zl" id="memNew"></div></div>
+  <div class="sh-body" id="shMem" hidden><p class="note" style="margin:0">기억의 집에는 오늘 기일을 맞은 아이들과 새로 마을에 온 아이들이 모여 있어요. 누르면 그 추모비 앞으로 가요.</p><h3 class="sec">🕯️ 오늘 기일인 아이들</h3><div class="zl" id="memToday"></div><h3 class="sec">📅 다가오는 추모식</h3><div class="zl" id="memCer"></div><h3 class="sec">🌱 새로 온 아이들</h3><div class="zl" id="memNew"></div></div>
   <div class="sh-body" id="shPost" hidden><form id="ltForm"><input id="ltTo" maxlength="12" placeholder="받는 아이 이름 (예: 콩이)" required><textarea id="ltBody" rows="5" maxlength="500" placeholder="하늘에 있는 아이에게 하고 싶은 말을 적어주세요" required></textarea><input id="ltFrom" maxlength="12" placeholder="보내는 사람 (예: 콩이 엄마)"><button class="go">하늘로 편지 보내기 ✉️</button></form><p class="note" style="margin:0">편지는 우체국에 걸려서 다른 분들도 읽을 수 있어요. 한 시간에 5통까지 보낼 수 있어요.</p><h3 class="sec">📮 하늘로 간 편지들</h3><div class="zl" id="ltList"></div></div>
   <div class="sh-body" id="shCafe" hidden><p class="note" style="margin:0">쉼터 카페예요. 지금 이 마을에 있는 분들께 귓속말이나 감정표현으로 먼저 인사해 보세요.</p><div class="zl" id="cafeList"></div></div>
   <div class="sh-body" id="shGo" hidden><p class="note" style="margin:0">가고 싶은 마을을 누르면 바로 이동해요. 마을마다 추모비를 세울 자리가 수천 개 있어요.</p><div class="zl" id="zoneList"></div></div>
@@ -191,6 +211,7 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 <div class="log" id="log" aria-live="polite"></div>
 <div class="wchip" id="wchip" hidden><span id="wto"></span><button type="button" id="wx" aria-label="귓속말 그만하기">✕</button></div>
 <div id="fade"></div>
+<div id="silence" hidden><div class="fl"></div><b id="silT">1분간 함께 묵념합니다</b><span id="silS"></span><em id="silN">60</em><button type="button" id="silX">조용히 나가기</button></div>
 <div class="emop" id="emop" hidden></div>
 <div class="pmenu" id="pmenu" hidden><b id="pmName"></b><button type="button" id="pmW">🤫 귓속말 보내기</button><button type="button" id="pmH">🙈 이 사람 말 숨기기</button></div>
 <div class="lay" id="lay"></div>
@@ -895,7 +916,7 @@ function syncStones(list) {
     stoneMap.set(id, { id, data: s, candles: candleN.get(id) || 0, group: null, candleMeshes: [] });
   });
   for (const [id, rec] of stoneMap) if (!seen.has(id)) { removeStone(rec); stoneMap.delete(id); }
-  rebuildInst(); refreshLOD(true);
+  rebuildInst(); refreshLOD(true); if (typeof syncCerFx === 'function') syncCerFx();
 }
 function clearStones() { for (const r of stoneMap.values()) removeStone(r); stoneMap.clear(); rebuildInst(); }
 function stoneCandle(rec, count) {
@@ -1182,6 +1203,7 @@ async function goStone(id, zone) {
   setTimeout(() => openSheet('gb', stoneMap.get(id) || r), 600); toast(`${r.data.name}의 추모비 앞이에요`); return true;
 }
 function goToHash() {
+  const cm = /^#c-([0-9a-f-]{36})$/.exec(location.hash); if (cm && online) { goCeremony(cm[1]); return true; }
   const m = /^#s-([0-9a-f-]{36})$/.exec(location.hash); if (m && online) { goStone(m[1]); return true; }
   const z = /^#z-([1-6])$/.exec(location.hash); if (z && +z[1] !== curZone) { goZone(+z[1]); return true; }
   return false;
@@ -1211,6 +1233,15 @@ async function drawMem() {
   T.textContent = ''; (td || []).forEach(r => { const yrs = TODAY.getFullYear() - (+String(r.passed_on).slice(0, 4)); T.appendChild(stoneBtn(r, yrs > 0 ? `오늘 ${yrs}주기` : '오늘 떠났어요')); });
   if (!T.children.length) empty(T, '오늘 기일인 아이는 없어요');
   N.textContent = ''; (nw || []).forEach(r => N.appendChild(stoneBtn(r, ago(Date.parse(r.created_at)))));
+  const C = document.getElementById('memCer'); C.textContent = '';
+  const { data: cs } = await sb.from('ceremonies').select('id,title,starts_at,stone_id,stones(name,zone)').gte('starts_at', new Date(Date.now() - CER_POST).toISOString()).lte('starts_at', new Date(Date.now() + 14 * 86400000).toISOString()).order('starts_at').limit(20);
+  (cs || []).filter(c => c.stones).forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fi';
+    const n = document.createElement('b'); n.textContent = (cerState(c) === 'live' ? '🕯️ 진행 중 · ' : '') + clean(c.title);
+    const d = document.createElement('span'); d.textContent = `${fmtWhen(c.starts_at)} · ${(WORLD[c.stones.zone] || WORLD[0]).name}`;
+    b.append(n, d); b.onclick = () => { closeSheet(); goCeremony(c.id); }; C.appendChild(b);
+  });
+  if (!C.children.length) empty(C, '예정된 추모식이 없어요. 추모비 창에서 열 수 있어요');
   if (!N.children.length) empty(N, '아직 새로 온 아이가 없어요. 첫 추모비를 세워주세요.');
 }
 async function drawPost() {
@@ -1251,6 +1282,130 @@ function drawCafe() {
   });
   if (!box.children.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '지금은 이 마을에 다른 분이 없어요. 잠시 후 다시 들러주세요.'; box.appendChild(e); }
 }
+
+/* ---------- ⑬ 온라인 추모식 ----------
+   날짜·시간을 정해 링크를 보내면, 그 시간에 모두 추모비 앞에 모여 촛불을 켜고 1분간 함께 묵념해요.
+   시작 10분 전부터 끝난 뒤 90분까지를 '진행 중'으로 봐요. */
+const cerByStone = new Map();   // stone_id → 가장 가까운 추모식
+const CER_PRE = 10 * 60000, CER_POST = 90 * 60000;
+const cerState = c => { const t = Date.parse(c.starts_at), n = Date.now(); return n < t - CER_PRE ? 'soon' : n <= t + CER_POST ? 'live' : 'past'; };
+const fmtWhen = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+function untilText(iso) {
+  const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
+  if (m <= 0) return '지금 진행 중';
+  if (m < 60) return `${m}분 뒤`;
+  if (m < 1440) return `${Math.floor(m / 60)}시간 ${m % 60}분 뒤`;
+  return `${Math.floor(m / 1440)}일 뒤`;
+}
+async function loadCeremonies() {
+  if (!sb || !online) return;
+  const from = new Date(Date.now() - CER_POST).toISOString(), to = new Date(Date.now() + 60 * 86400000).toISOString();
+  const { data } = await sb.from('ceremonies').select('id,stone_id,title,host_name,starts_at,owner,stones!inner(zone)').eq('stones.zone', curZone).gte('starts_at', from).lte('starts_at', to).order('starts_at').limit(200);
+  cerByStone.clear(); (data || []).forEach(c => { if (!cerByStone.has(c.stone_id)) cerByStone.set(c.stone_id, c); });
+  syncCerFx();
+  if (!sheet.hidden && cur && !document.getElementById('shGb').hidden) drawCer();
+}
+setInterval(() => { loadCeremonies().catch(() => {}); }, 60000);
+// 진행 중인 추모식이 있는 추모비 둘레에 떠오르는 등불
+const cerFx = new Map();
+function syncCerFx() {
+  for (const [sid, fx] of cerFx) { const c = cerByStone.get(sid); if (!c || cerState(c) !== 'live') { scene.remove(fx); cerFx.delete(sid); } }
+  for (const [sid, c] of cerByStone) {
+    if (cerState(c) !== 'live' || cerFx.has(sid)) continue;
+    const r = stoneMap.get(sid); if (!r) continue;
+    const g = new THREE.Group(); g.position.set(r.data.x, 0, r.data.z);
+    for (let i = 0; i < 14; i++) {
+      const l = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(.11, .09, .2, 8), new THREE.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ffae5a', emissiveIntensity: 1.1, transparent: true, opacity: .95 }));
+      l.add(body); const gl = glow(); gl.scale.set(.8, .8, 1); l.add(gl);
+      l.userData = { a: i / 14 * Math.PI * 2, r: 1.6 + (i % 3) * .5, y0: .6 + (i % 4) * .5, sp: .15 + (i % 5) * .04 };
+      g.add(l);
+    }
+    const ring = glow(); ring.scale.set(5, 5, 1); ring.position.y = .2; ring.material.opacity = .5; g.add(ring);
+    scene.add(g); cerFx.set(sid, g);
+  }
+}
+function animCerFx(t) {
+  for (const g of cerFx.values()) g.children.forEach(l => { const u = l.userData; if (u.a == null) return; const a = u.a + t * u.sp; l.position.set(Math.cos(a) * u.r, u.y0 + ((t * .25 + u.a) % 2.4), Math.sin(a) * u.r); });
+}
+function drawCer() {
+  const box = document.getElementById('cerBox'), form = document.getElementById('cerForm'); box.textContent = '';
+  if (!cur || !canSave(cur)) { form.hidden = true; return; }
+  const c = cerByStone.get(cur.id);
+  if (c && cerState(c) !== 'past') {
+    const live = cerState(c) === 'live';
+    const d = document.createElement('div'); d.className = 'cer' + (live ? ' live' : '');
+    const b = document.createElement('b'); b.textContent = (live ? '🕯️ ' : '📅 ') + clean(c.title);
+    const sm = document.createElement('small'); sm.textContent = `${fmtWhen(c.starts_at)} · ${live ? '지금 추모식이 열리고 있어요' : untilText(c.starts_at)}${c.host_name ? ' · 여는 분 ' + clean(c.host_name) : ''}`;
+    const row = document.createElement('div'); row.className = 'row';
+    if (live) {
+      const n = [...others.values()].filter(o => Math.hypot(o.pup.g.position.x - cur.data.x, o.pup.g.position.z - cur.data.z) < 8).length + 1;
+      const who = document.createElement('small'); who.textContent = `추모비 앞에 ${n}명이 함께 있어요`; d.append(b, sm, who);
+      const sil = document.createElement('button'); sil.type = 'button'; sil.className = 'main'; sil.textContent = '🙏 다 함께 1분 묵념'; sil.onclick = () => startSilence(c, true); row.append(sil);
+      const lc = document.createElement('button'); lc.type = 'button'; lc.textContent = '🕯️ 촛불 켜기'; lc.onclick = () => lightStone(cur); row.append(lc);
+    } else d.append(b, sm);
+    const sh = document.createElement('button'); sh.type = 'button'; sh.textContent = '🔗 초대 링크 보내기'; sh.onclick = () => shareCer(c); row.append(sh);
+    if (!live) { const cal = document.createElement('button'); cal.type = 'button'; cal.textContent = '📆 내 캘린더에 넣기'; cal.onclick = () => icsCer(c); row.append(cal); }
+    d.append(row); box.appendChild(d);
+    form.hidden = true;
+  } else {
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'share'; open.textContent = '🕯️ 온라인 추모식 열기';
+    open.onclick = () => { form.hidden = !form.hidden; if (!form.hidden) { const t = document.getElementById('cerTitle'); if (!t.value) t.value = `${cur.data.name} 추모식`; const dd = document.getElementById('cerDate'); const now = new Date(); dd.min = now.toISOString().slice(0, 10); if (!dd.value) { const k = new Date(now.getTime() + 86400000); dd.value = k.getFullYear() + '-' + String(k.getMonth() + 1).padStart(2, '0') + '-' + String(k.getDate()).padStart(2, '0'); } try { const n = localStorage.getItem('gbName'); if (n && !document.getElementById('cerHost').value) document.getElementById('cerHost').value = n.slice(0, 12); } catch {} } };
+    box.appendChild(open); form.hidden = true;
+  }
+}
+document.getElementById('cerForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!cur || !canSave(cur)) return;
+  const title = document.getElementById('cerTitle').value.trim().slice(0, 30), date = document.getElementById('cerDate').value, time = document.getElementById('cerTime').value, host = document.getElementById('cerHost').value.trim().slice(0, 12);
+  if (!title || !date || !time) return;
+  const at = new Date(date + 'T' + time);   // 이 기기의 시간대(한국) 기준
+  if (isNaN(at) || at.getTime() < Date.now() - 5 * 60000) { toast('지난 시간은 고를 수 없어요'); return; }
+  try {
+    await ensureAuth();
+    const { data, error } = await sb.from('ceremonies').insert({ stone_id: cur.id, title, host_name: host, starts_at: at.toISOString() }).select('id,stone_id,title,host_name,starts_at,owner').single();
+    if (error) throw error;
+    cerByStone.set(cur.id, data); syncCerFx(); drawCer(); toast('추모식을 만들었어요. 가족·친구에게 초대 링크를 보내주세요');
+    shareCer(data);
+  } catch (err) { toast(errText(err, '지금은 추모식을 만들 수 없어요')); }
+});
+async function shareCer(c) {
+  const url = SITE + '#c-' + c.id, text = `🕯️ ${c.title}\n${fmtWhen(c.starts_at)}에 촛불 마을에서 함께해 주세요.`;
+  try { if (navigator.share) { await navigator.share({ title: c.title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('초대 링크를 복사했어요. 카톡에 붙여넣어 보내주세요'); }
+  catch { prompt('이 링크를 복사해서 보내주세요', url); }
+}
+function icsCer(c) {
+  const t = new Date(c.starts_at), z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//chosbulmaeul//KO', 'BEGIN:VEVENT', 'UID:' + c.id + '@chosbulmaeul', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(t), 'DTEND:' + z(new Date(t.getTime() + 3600000)),
+    'SUMMARY:' + c.title.replace(/[,;\\]/g, ' '), 'DESCRIPTION:촛불 마을 온라인 추모식 ' + SITE + '#c-' + c.id, 'URL:' + SITE + '#c-' + c.id,
+    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + c.title.replace(/[,;\\]/g, ' '), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = '추모식.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('캘린더 파일을 받았어요. 열면 일정에 추가돼요');
+}
+// 1분 묵념: 누르면 그 추모비 앞에 있는 모두의 화면에 함께 떠요
+let silT = 0;
+function startSilence(c, broadcast) {
+  const until = Date.now() + 60000;
+  if (broadcast && room && room.cer) room.cer({ sid: c.stone_id, title: c.title, until });
+  showSilence(c.title, until);
+}
+function showSilence(title, until) {
+  const el = document.getElementById('silence'); el.hidden = false; closeSheet();
+  document.getElementById('silS').textContent = clean(title);
+  clearInterval(silT);
+  const tick = () => { const s = Math.max(0, Math.ceil((until - Date.now()) / 1000)); document.getElementById('silN').textContent = s; if (!s) { clearInterval(silT); document.getElementById('silT').textContent = '함께해 주셔서 고마워요'; setTimeout(() => { el.hidden = true; document.getElementById('silT').textContent = '1분간 함께 묵념합니다'; }, 2500); } };
+  tick(); silT = setInterval(tick, 250);
+}
+document.getElementById('silX').onclick = () => { clearInterval(silT); document.getElementById('silence').hidden = true; };
+async function goCeremony(id) {
+  const { data: c } = await sb.from('ceremonies').select('id,stone_id,title,host_name,starts_at,owner,stones(zone)').eq('id', id).maybeSingle();
+  if (!c || !c.stones) { toast('찾는 추모식이 없어요'); return false; }
+  await goStone(c.stone_id, c.stones.zone);
+  cerByStone.set(c.stone_id, c); syncCerFx();
+  setTimeout(() => { if (cur && !sheet.hidden) drawCer(); toast(cerState(c) === 'live' ? '추모식이 열리고 있어요. 함께 촛불을 켜주세요' : `${c.title} · ${untilText(c.starts_at)}`); }, 900);
+  return true;
+}
+
 let zoneCounts = {};
 async function drawGo() {
   const box = document.getElementById('zoneList');
@@ -1284,7 +1439,7 @@ async function goZone(id, opts = {}) {
   try { history.replaceState(null, '', id ? '#z-' + id : location.pathname); } catch {}
   clearStones();
   if (id === 0 && !online) syncStones(localStones);
-  if (online) { try { await loadStones(); await loadCandles(); } catch {} }
+  if (online) { try { await loadStones(); await loadCandles(); loadCeremonies().catch(() => {}); } catch {} }
   if (room) room.presence({ zone: id }).catch(() => {});
   others.forEach(o2 => { o2.pup.g.position.copy(o2.target); });
   setTimeout(() => fade.classList.remove('on'), 120);
@@ -1383,6 +1538,7 @@ function reportBtn(table, id, label) {
 }
 const timeAgo = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
 function drawGb() {
+  drawCer();
   const list = document.getElementById('gbList'); list.textContent = '';
   const sr = document.getElementById('stRep'); sr.textContent = '';
   if (canSave(cur) && !cur.data.example && !isMine(cur)) sr.appendChild(reportBtn('stones', cur.id, '추모비 신고'));
@@ -1470,6 +1626,7 @@ async function loadCandles() {
   document.getElementById('gbName').addEventListener('change', e => { try { localStorage.setItem('gbName', e.target.value.trim().slice(0, 12)); } catch {} });
   const t = setTimeout(() => { if (!online) offline(); }, 10000);
   try { await loadStones(); online = true; clearTimeout(t); } catch { clearTimeout(t); offline(); return; }
+  loadCeremonies().catch(() => {});
   if (goToHash()) hideGuide();
   document.getElementById('zoneName').textContent = WORLD[curZone].icon + ' ' + WORLD[curZone].name;
   try { candles.forEach(c => scene.remove(c)); candles.length = 0; await loadCandles(); } catch {}
@@ -1625,6 +1782,12 @@ function placeLabels() { placeLabel(myLabel, pup); for (const o of others.values
   room = { presence(patch) { Object.assign(state, patch); try { const n = localStorage.getItem('gbName'); if (n) state.name = n.slice(0, 12); } catch {} if (!timer) timer = setTimeout(push, 250); return Promise.resolve(); } };
   let myNick = '방문자';
   room.whisper = (to, text) => { try { myNick = localStorage.getItem('gbName') || '방문자'; } catch {} ch.send({ type: 'broadcast', event: 'w', payload: { to, from: me, name: myNick.slice(0, 12), text: String(text).slice(0, 60) } }); };
+  room.cer = m => ch.send({ type: 'broadcast', event: 'cer', payload: { ...m, zone: curZone } });
+  ch.on('broadcast', { event: 'cer' }, ({ payload: m }) => {
+    if (!m || m.zone !== curZone || typeof m.until !== 'number' || m.until < Date.now() || m.until > Date.now() + 70000) return;
+    const r = stoneMap.get(m.sid); if (!r || Math.hypot(pup.position.x - r.data.x, pup.position.z - r.data.z) > 25) return;
+    showSilence(String(m.title || '추모식').slice(0, 30), m.until);
+  });
   ch.on('broadcast', { event: 'w' }, ({ payload: w }) => {
     if (!w || w.to !== me || typeof w.text !== 'string' || mutedPeers.has(w.from)) return;
     const nm = (typeof w.name === 'string' && w.name.trim() ? w.name.trim() : '방문자').slice(0, 12);
@@ -1706,6 +1869,7 @@ function loop() {
   updateTarget(ax, az);
   updateGhost();
   refreshLOD();
+  animCerFx(t);
   const fx = zoneFx[curZone];
   if (fx && fx.snow && !reduce) { const a = fx.snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (1.2 + (i % 5) * .2); if (y < 0) y += 16; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * .004); } a.needsUpdate = true; fx.snow.position.set(Math.round(pup.position.x / 4) * 4, 0, Math.round(pup.position.z / 4) * 4); }
   if (fx && fx.blades && !reduce) fx.blades.rotation.z -= dt * .6;
