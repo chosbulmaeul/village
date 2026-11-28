@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>촛불 마을</title>
+<meta name="description" content="먼저 떠난 반려동물에게 촛불을 켜고, 추모비를 세우고, 함께 기억하는 3D 마을. 가입 없이 무료.">
+<meta property="og:title" content="촛불 마을">
+<meta property="og:description" content="먼저 떠난 아이에게 촛불 하나 켜주세요. 가입 없이 무료예요.">
+<meta name="theme-color" content="#151a30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang:wght@700&display=swap">
+<style>
+:root{--ink:#f4ede2;--mute:#b9b4c6;--flame:#ffc46b;--panel:rgba(20,24,44,.72);color-scheme:dark}
+html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;overflow:hidden;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud h1{font-family:"Gowun Batang",serif;font-size:20px;margin:0}
+.hud p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.count{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.count b{color:var(--flame);font-weight:400}
+#joy{position:fixed;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35)}
+.help{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--mute);text-align:right;line-height:1.6;pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);opacity:0;background:var(--ink);color:#1a1f36;padding:9px 16px;border-radius:999px;font-size:14px;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#err[hidden]{display:none}
+.acts{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px}
+.acts[hidden]{display:none}
+.acts button{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(20,24,44,.85);color:var(--ink);font:15px "Gowun Dodum",sans-serif;padding:11px 16px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.acts button.main{background:var(--flame);color:#2a1a06;border-color:var(--flame);font-weight:700}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:72vh;display:flex;flex-direction:column;background:#171b2e;border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.5);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet[hidden]{display:none}
+.sh-top{display:flex;align-items:center;gap:6px;padding:12px 14px 0}
+.sh-top .tab{border:0;background:none;color:var(--mute);font:16px "Gowun Dodum",sans-serif;padding:8px 10px;border-bottom:2px solid transparent}
+.sh-top .tab[aria-pressed=true]{color:var(--ink);border-color:var(--flame)}
+.sh-top .x{margin-left:auto;border:0;background:none;color:var(--mute);font:14px "Gowun Dodum",sans-serif;padding:8px}
+.stt{font-family:"Gowun Batang",serif;font-size:15px;margin-right:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sh-top .tab,.sh-top .x{white-space:nowrap;flex:none}
+.sh-top .tab{font-size:15px!important;padding:8px 7px!important}
+.tab[hidden]{display:none}
+.findb{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(20,24,44,.8);color:var(--ink);font:13px "Gowun Dodum",sans-serif;padding:6px 12px}
+.fi{display:grid;gap:2px;text-align:left;background:#20253d;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;color:var(--ink);font:14px "Gowun Dodum",sans-serif;cursor:pointer}
+.fi span{font-size:12px;color:var(--mute)}
+.sh-body[hidden],.up[hidden]{display:none!important}
+.sh-body{overflow-y:auto;padding:12px 16px 16px;display:grid;gap:10px}
+.sh-body form{display:grid;gap:8px}
+.sh-body input,.sh-body textarea{width:100%;box-sizing:border-box;background:#0f1222;color:var(--ink);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font:15px "Gowun Dodum",sans-serif;resize:none}
+.sh-body .go{border:0;border-radius:12px;background:var(--flame);color:#2a1a06;font:700 15px "Gowun Dodum",sans-serif;padding:11px}
+.gb{background:#20253d;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+.gb .w{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:2px}
+.note{font-size:12px;color:var(--mute);margin:0}
+.empty{font-size:13.5px;color:var(--mute);text-align:center;padding:14px;border:1px dashed rgba(255,255,255,.15);border-radius:12px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid button{border:0;padding:4px 4px 18px;background:#efe6d6;border-radius:3px;position:relative;cursor:pointer}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pgrid small{position:absolute;left:0;right:0;bottom:2px;font-size:10.5px;color:#5a4a3a;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.big{display:grid;gap:6px}.big img{width:100%;border-radius:10px;max-height:32vh;object-fit:contain;background:#0f1222}
+.big p{margin:0;font-size:14px}
+.up{display:flex;gap:8px;align-items:center}
+.up label{flex:none;border:1px dashed rgba(255,196,107,.6);color:var(--flame);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer}
+.up input[type=file]{display:none}
+.chat{position:fixed;left:calc(max(24px,env(safe-area-inset-left,0px)) + 124px);right:max(16px,env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+.chat input{flex:1;min-width:0;background:rgba(20,24,44,.8);color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:11px 14px;font:15px "Gowun Dodum",sans-serif}
+.chat button{border:0;border-radius:999px;background:var(--flame);color:#2a1a06;font:700 14px "Gowun Dodum",sans-serif;padding:0 16px}
+.log{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:min(280px,70vw);display:grid;gap:4px;pointer-events:none}
+.log div{background:rgba(20,24,44,.62);border-radius:10px;padding:5px 10px;font-size:13px;line-height:1.4;animation:fade 12s forwards}
+.log b{color:var(--flame);font-weight:400;margin-right:6px}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+.lay{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.av{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:3px;will-change:transform}
+.av .bub{background:#fff;color:#1a1f36;border-radius:12px 12px 12px 3px;padding:5px 10px;font-size:13px;max-width:180px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.3);word-break:keep-all;overflow-wrap:anywhere}
+.av .bub:empty{display:none}
+.av .nm{font-size:11.5px;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.placeb{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;background:#f3ead8;color:#2a1a06;font:700 14px "Gowun Dodum",sans-serif;padding:11px 16px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.placeb[hidden],.placebar[hidden],#openGb[hidden],#openPh[hidden]{display:none!important}
+.placebar{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(20,24,44,.9);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 6px 6px 16px;font-size:13.5px;white-space:nowrap;max-width:calc(100% - 32px)}
+.placebar span{overflow:hidden;text-overflow:ellipsis}
+.placebar button{border:0;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink);font:14px "Gowun Dodum",sans-serif;padding:9px 12px}
+.placebar .ok{background:var(--flame);color:#2a1a06;font-weight:700}
+.lb{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.lb select{background:#0f1222;color:var(--ink);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font:15px "Gowun Dodum",sans-serif}
+.furs{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--flame);box-shadow:0 0 0 3px rgba(255,196,107,.35)}
+#mapC{width:100%;max-width:340px;justify-self:center;aspect-ratio:1;border-radius:50%;cursor:pointer}
+.who{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(96px + env(safe-area-inset-top,0px));font-size:12px;color:var(--mute);pointer-events:none}
+#err{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<canvas id="c" aria-label="걸어 다닐 수 있는 3D 촛불 정원"></canvas>
+<div class="hud"><div><h1>촛불 마을</h1><p>마음에 드는 곳에 추모비를 세워주세요</p></div><div style="display:grid;gap:6px;justify-items:end;pointer-events:auto"><div class="count">모두의 촛불 <b id="n">3</b></div><button class="findb" id="findBtn">지도 · 찾기</button></div></div>
+<div class="acts" id="acts" hidden><button class="main" id="act">촛불 켜기</button><button id="openGb">방명록</button><button id="openPh">추억 사진</button></div>
+<section class="sheet" id="sheet" hidden aria-label="콩이의 자리">
+  <div class="sh-top"><b class="stt" id="shTitle">콩이의 자리</b><button class="tab" data-t="gb">방명록</button><button class="tab" data-t="ph">추억 사진</button><button class="x" id="shX">닫기 ✕</button></div>
+  <div class="sh-body" id="shGb">
+    <form id="gbForm"><input id="gbName" maxlength="12" placeholder="이름 (예: 보리맘)" required><textarea id="gbText" rows="3" maxlength="200" placeholder="콩이에게 한마디 남겨주세요" required></textarea><button class="go">남기기</button></form>
+    <p class="note" id="gbNote"></p>
+    <div id="gbList" style="display:grid;gap:8px"></div>
+  </div>
+  <div class="sh-body" id="shFind" hidden><canvas id="mapC" width="560" height="560" aria-label="마을 지도. 누르면 그곳으로 이동해요"></canvas><p class="note">지도를 누르면 그곳으로 이동해요 · 노란 점은 오늘 기일인 추모비</p><input id="findQ" placeholder="이름으로 찾기 (예: 보리)" aria-label="추모비 이름 검색"><div id="findList" style="display:grid;gap:8px"></div></div>
+  <div class="sh-body" id="shPlace" hidden>
+    <form id="placeForm">
+      <input id="stName" maxlength="12" placeholder="아이 이름" required aria-label="아이 이름">
+      <label class="lb">떠난 날<input type="date" id="stDate" required></label>
+      <label class="lb">어떤 아이였나요<select id="stKind"><option value="dog">강아지</option><option value="cat">고양이</option><option value="rabbit">그 외 (토끼·햄스터 등)</option></select></label>
+      <div class="lb">털색<div id="furBox" class="furs"></div></div>
+      <div class="lb" id="stPhotoRow">추모비 사진 (선택)<input type="file" id="stFile" accept="image/*"></div>
+      <button class="go">이 자리에 추모비 세우기</button>
+      <p class="note">사진을 안 올리면 털색으로 그린 얼굴이 들어가요 · 한 사람당 2개까지</p>
+    </form>
+  </div>
+  <div class="sh-body" id="shPh" hidden>
+    <div class="big" id="phBig"></div>
+    <div class="up" id="phUp" hidden><label>사진 올리기<input type="file" id="phFile" accept="image/*"></label><input id="phCap" maxlength="30" placeholder="사진 설명 (예: 첫 산책)"></div>
+    <p class="note" id="phNote"></p>
+    <div class="pgrid" id="phGrid"></div>
+  </div>
+</section>
+<button class="placeb" id="placeBtn">＋ 추모비 세우기</button>
+<div class="placebar" id="placeBar" hidden><span id="placeMsg">자리를 골라주세요</span><button id="placeCancel">취소</button><button class="ok" id="placeOk">여기로 정하기</button></div>
+<div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
+<form class="chat" id="chat"><input id="msg" maxlength="60" placeholder="한마디 남기기" autocomplete="off" aria-label="채팅 입력"><button>보내기</button></form>
+<div class="log" id="log" aria-live="polite"></div>
+<div class="lay" id="lay"></div>
+<div class="who" id="who">혼자 있어요</div>
+<div id="toast" role="status"></div>
+<div id="err" hidden>이 기기에서는 3D를 표시할 수 없어요.</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* =========================================================
+   웹 3D 공간은 다섯 덩어리로 되어 있어요
+   ① 무대  ② 소품  ③ 아바타  ④ 상호작용  ⑤ 매 프레임 움직이기
+   ========================================================= */
+const PHOTO = 'img/kongi.jpg';
+const MORE = { grass: 'img/kongi-grass.jpg', blanket: 'img/kongi-blanket.jpg', garden: 'img/kongi-garden.jpg' };
+/* Supabase 연결 정보. 이 키는 공개용(publishable)이라 페이지에 있어도 괜찮아요.
+   실제로 무엇을 읽고 쓸 수 있는지는 데이터베이스의 RLS 규칙이 정해요. */
+const SB_URL = 'https://wagwdnoqcvrumpjxypov.supabase.co';
+const SB_KEY = 'sb_publishable_6C1i4Rkzzqlyps9bmlrhWQ_nyXk-atm';
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let myUid = null;
+async function ensureAuth() {   // 처음 뭔가를 남길 때만 보이지 않는 익명 아이디를 만들어요
+  if (myUid) return myUid;
+  const { data: s } = await sb.auth.getSession();
+  if (s && s.session) { myUid = s.session.user.id; return myUid; }
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error) throw error; myUid = data.user.id; return myUid;
+}
+const errText = (e, d) => (e && /[가-힣]/.test(e.message || '') ? e.message.replace(/^.*?:\s*/, '') : d);
+const photoUrl = p => SB_URL + '/storage/v1/object/public/photos/' + String(p).split('/').map(encodeURIComponent).join('/');
+async function shrink(file) {   // 큰 사진은 1280px 안쪽으로 줄여서 올려요
+  try {
+    const bmp = await createImageBitmap(file); const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
+  } catch { return file; }
+}
+async function uploadPhoto(file) {
+  const uid = await ensureAuth(), blob = await shrink(file);
+  if (blob.size > 5242880) throw new Error('사진이 너무 커요');
+  const path = uid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+  const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw error; return path;
+}
+
+if (!window.THREE) { document.getElementById('err').hidden = false; throw new Error('three.js not loaded'); }
+
+/* ---------- ① 무대: 렌더러, 장면, 카메라, 조명 ---------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1d2342');        // 해 질 녘 하늘색
+scene.fog = new THREE.Fog('#1d2342', 26, 62);           // 멀리 있는 것은 흐리게
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 160);
+
+scene.add(new THREE.HemisphereLight('#9fb0ff', '#2a2318', 0.55));  // 하늘빛 + 땅빛
+const moon = new THREE.DirectionalLight('#c9d4ff', 0.55);           // 달빛 (그림자 담당)
+moon.position.set(-8, 14, 6);
+moon.castShadow = true;
+moon.shadow.mapSize.set(1024, 1024);
+Object.assign(moon.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+scene.add(moon); scene.add(moon.target);
+
+/* ---------- ② 소품: 땅, 길, 나무, 등불, 제단 ---------- */
+const M = (color, opt = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .9, ...opt });
+function add(mesh, x = 0, y = 0, z = 0, shadow = true) {
+  mesh.position.set(x, y, z); mesh.castShadow = shadow; mesh.receiveShadow = true; scene.add(mesh); return mesh;
+}
+
+// 둥근 잔디 섬
+const R = 34;   // 마을 반지름 (넓게)
+add(new THREE.Mesh(new THREE.CylinderGeometry(R, R - .6, 1.2, 40), M('#4f7a4c')), 0, -.6, 0, false);
+add(new THREE.Mesh(new THREE.CylinderGeometry(R - .4, R - 1.4, 1.8, 40), M('#5a4632')), 0, -1.7, 0, false);
+
+
+// 나무 (원뿔 + 원기둥)
+function tree(x, z, s = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.15 * s, .2 * s, 1 * s, 6), M('#6b4a2e'));
+  trunk.position.y = .5 * s; g.add(trunk);
+  [[1.1, 1.6, 1.3], [.85, 1.3, 2.2], [.55, 1, 2.9]].forEach(([r, h, y]) => {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 7), M('#2f5d3a')); c.position.y = y * s; g.add(c);
+  });
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.position.set(x, 0, z); scene.add(g); return g;
+}
+
+
+// 은은한 빛 덩어리 텍스처 (촛불·등불·반딧불에 같이 씀)
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,220,150,1)'); r.addColorStop(.35, 'rgba(255,170,80,.5)'); r.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+const glow = (size, opacity = 1) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+
+// 길가 등불
+[[-1.6, 7], [1.6, 7], [-1.6, 3.6], [1.6, 3.6]].forEach(([x, z]) => {
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.06, .08, 1, 6), M('#3b3532')), x, .5, z);
+  add(new THREE.Mesh(new THREE.BoxGeometry(.32, .38, .32), M('#fff1d6', { emissive: '#ffb860', emissiveIntensity: .9 })), x, 1.15, z, false);
+  const s = glow(.8); s.scale.set(.9, .9, 1); s.position.set(x, 1.15, z); scene.add(s);
+});
+
+// 가운데 제단 + 사진 액자
+const ALTAR = new THREE.Vector3(0, 0, -1.5);
+const altar = add(new THREE.Mesh(new THREE.BoxGeometry(2.6, .9, 1.3), M('#8f8a82')), ALTAR.x, .45, ALTAR.z);
+add(new THREE.Mesh(new THREE.BoxGeometry(2.8, .12, 1.5), M('#b5afa5')), ALTAR.x, .96, ALTAR.z);
+const frame = add(new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.4, .1), M('#c8a272', { roughness: .5 })), ALTAR.x, 1.75, ALTAR.z - .45);
+frame.rotation.x = -.12;
+const photo = new THREE.Mesh(new THREE.PlaneGeometry(.95, 1.2), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+photo.position.set(0, 0, .056); frame.add(photo);
+// 모두의 촛불: 가운데 제단은 누구나 촛불을 켜는 곳
+photo.material.map = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, '#2a3158'); gr.addColorStop(1, '#141a33'); g.fillStyle = gr; g.fillRect(0, 0, 256, 320);
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,' + (.3 + Math.random() * .6) + ')'; g.fillRect(Math.random() * 256, Math.random() * 200, 2, 2); }
+  g.fillStyle = '#f6efe3'; g.fillRect(112, 170, 32, 80);
+  const fg = g.createRadialGradient(128, 150, 2, 128, 150, 40); fg.addColorStop(0, '#fff6d8'); fg.addColorStop(.4, '#ffc46b'); fg.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = fg; g.beginPath(); g.arc(128, 150, 40, 0, 7); g.fill();
+  g.fillStyle = '#fff3dc'; g.textAlign = 'center'; g.font = '700 34px "Gowun Batang", serif'; g.fillText('모두의 촛불', 128, 292);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+})();
+
+function setSidePhotos() {}
+
+// 제단을 비추는 따뜻한 빛 (촛불이 늘수록 밝아짐)
+const altarLight = new THREE.PointLight('#ffb35c', 1, 9, 2);
+altarLight.position.set(0, 1.6, ALTAR.z + .6); altarLight.castShadow = true; altarLight.shadow.mapSize.set(512, 512);
+scene.add(altarLight);
+
+// 반딧불
+const flies = [];
+for (let i = 0; i < 26; i++) {
+  const s = glow(); const k = .25 + Math.random() * .25; s.scale.set(k, k, 1);
+  s.userData = { a: Math.random() * 6.28, r: 2 + Math.random() * 8, y: .6 + Math.random() * 2.4, sp: .1 + Math.random() * .25 };
+  scene.add(s); flies.push(s);
+}
+
+/* ---------- 촛불 만들기 ---------- */
+const candles = [];
+let altarTotal = 0;
+function candle(i, isNew) {
+  const col = i % 6, row = Math.floor(i / 6) % 3;
+  const x = -1.05 + col * .42 + (row % 2 ? .2 : 0), z = ALTAR.z + .1 + row * .2;
+  const g = new THREE.Group();
+  const h = .22 + (i * 37 % 10) / 100;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.06, .065, h, 10), M('#f6efe3', { flatShading: false }));
+  body.position.y = h / 2; body.castShadow = true; g.add(body);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(.035, .12, 8), new THREE.MeshBasicMaterial({ color: '#ffcf7a' }));
+  flame.position.y = h + .07; g.add(flame);
+  const s = glow(); s.scale.set(.55, .55, 1); s.position.y = h + .07; g.add(s);
+  g.position.set(x, 1.02, z); g.userData = { flame, s, t: Math.random() * 10, pop: isNew ? 0 : 1 };
+  if (isNew) g.scale.setScalar(.01);
+  scene.add(g); candles.push(g);
+  altarLight.intensity = 1 + Math.min(candles.length, 18) * .12;
+}
+function setAltar(n, isNew) {   // 제단에는 36개까지만 보이고, 숫자는 전체를 보여줘요
+  altarTotal = n; while (candles.length < Math.min(n, 36)) candle(candles.length, isNew);
+  document.getElementById('n').textContent = n.toLocaleString();
+}
+setAltar(3, false);
+
+/* ---------- ③ 아바타: 작은 강아지 (내 것 + 다른 사람 것 같이 씀) ---------- */
+function makePup(fur) {
+  const g = new THREE.Group(), white = M(fur, { flatShading: false }), legs = [];
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.38, 16, 12), white); body.scale.set(1, .85, 1.3); body.position.y = .42; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 16, 12), white); head.position.set(0, .82, .38); g.add(head);
+  [-1, 1].forEach(sx => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), white); ear.scale.set(.7, 1.3, .7); ear.position.set(.27 * sx, .72, .3); g.add(ear);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), M('#1b1716')); eye.position.set(.11 * sx, .88, .64); g.add(eye);
+    [.25, -.3].forEach(z => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .3, 8), white); leg.position.set(.18 * sx, .15, z); g.add(leg); legs.push(leg); });
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), M('#1b1716')); nose.position.set(0, .8, .68); g.add(nose);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), white); tail.scale.set(.8, .8, 1.6); tail.position.set(0, .6, -.5); g.add(tail);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  scene.add(g);
+  return { g, body, tail, legs, walk: 0 };
+}
+function animPup(p, moving, dt, t) {
+  if (moving) p.walk += dt * 12;
+  p.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(p.walk + i) * .6 : 0);
+  p.body.position.y = .42 + (moving ? Math.abs(Math.sin(p.walk)) * .04 : 0);
+  p.tail.rotation.y = Math.sin(t * (moving ? 18 : 8)) * .5;
+}
+const FURS = ['#f5f1ea', '#e8c58f', '#c9a27a', '#8a6a4f', '#3a332e', '#d9d4cc', '#f2d9b8'];
+const myFur = FURS[Math.floor(Math.random() * FURS.length)];
+const me = makePup(myFur), pup = me.g;
+pup.position.set((Math.random() - .5) * 2, 0, 8.5); pup.rotation.y = Math.PI;
+
+/* ---------- ④ 상호작용: 키보드, 조이스틱, 촛불 켜기 ---------- */
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+const joy = { x: 0, y: 0, id: null };
+const joyEl = document.getElementById('joy'), knob = document.getElementById('knob');
+joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); });
+joyEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
+const endJoy = () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
+function moveJoy(e) {
+  const r = joyEl.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const m = Math.hypot(dx, dy), max = r.width / 2 - 10; if (m > max) { dx *= max / m; dy *= max / m; }
+  joy.x = dx / max; joy.y = dy / max; knob.style.transform = `translate(${dx}px,${dy}px)`;
+}
+
+const actBtn = document.getElementById('act'), acts = document.getElementById('acts');
+async function lightCandle() {
+  if (sb && online) {
+    try { await ensureAuth(); const { error } = await sb.from('candles').insert({ stone_id: null }); if (error) throw error; }
+    catch (e) { toast(errText(e, '지금은 촛불을 켤 수 없어요')); return; }
+  }
+  setAltar(altarTotal + 1, true); toast(`촛불을 켰어요 · ${altarTotal.toLocaleString()}번째 촛불`);
+}
+
+let tt; function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2000); }
+
+/* ---------- ⑧ 넓은 마을: 구역 4곳 ----------
+   가운데 촛불 광장에서 네 방향 길이 뻗어요.
+   동: 호숫가 · 남: 꽃동산 · 서: 숲속 오솔길 · 북: 별빛 언덕 */
+const LAKE = { x: 21, z: 0, r: 5.5 };
+const PARTNER = { x: 18, z: 18, r: 7, name: '○○ 추모 숲', biz: '○○ 반려동물 장례식장' };   // 업체 구역 (예시)
+const BRAND = '○○ 펫푸드';   // 꽃동산 후원 브랜드 (예시)
+const ZONES = [
+  { name: '호숫가', x: 20, z: 0, col: '#7fb4e0' },
+  { name: '꽃동산', x: 0, z: 20, col: '#f2a7c0' },
+  { name: '숲속 오솔길', x: -20, z: 0, col: '#8fc48a' },
+  { name: '별빛 언덕', x: 0, z: -20, col: '#c9c4ff' }
+];
+const treeSpots = [];
+function boardTex(title, sub, bg = '#7a5a3a') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 160); g.fillStyle = '#fff3dc'; g.textAlign = 'center';
+  g.font = '700 62px "Gowun Batang", serif'; g.fillText(title, 256, sub ? 80 : 100);
+  if (sub) { g.font = '30px "Gowun Dodum", sans-serif'; g.fillText(sub, 256, 130); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function sign(x, z, ry, title, sub) {
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 1.5, 6), M('#6b4a2e')), x, .75, z);
+  const wood = M('#7a5a3a');
+  const b = add(new THREE.Mesh(new THREE.BoxGeometry(1.7, .52, .06), [wood, wood, wood, wood, new THREE.MeshBasicMaterial({ map: boardTex(title, sub) }), wood]), x, 1.55, z);
+  b.rotation.y = ry;
+}
+(() => {
+  [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]].forEach(([x, z]) => { tree(x, z, 1.1); treeSpots.push([x, z]); });
+  // 광장 바닥과 네 갈래 길
+  add(new THREE.Mesh(new THREE.CylinderGeometry(7, 7, .06, 48), M('#9d978c')), 0, .02, 0, false).receiveShadow = true;
+  [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([dx, dz]) => {
+    const road = add(new THREE.Mesh(new THREE.BoxGeometry(dx ? 24 : 2.4, .05, dx ? 2.4 : 24), M('#b9a27a')), dx * 18.5, .02, dz * 18.5, false);
+    road.receiveShadow = true;
+  });
+  // 구역 표지판
+  ZONES.forEach(zn => {
+    const ux = Math.sign(zn.x), uz = Math.sign(zn.z);
+    sign(zn.x ? ux * 8.6 : 2.2, zn.z ? uz * 8.6 : 2.2, 0, zn.name);
+  });
+  // 호숫가: 호수, 갈대, 벤치
+  const lake = add(new THREE.Mesh(new THREE.CylinderGeometry(LAKE.r, LAKE.r, .08, 40), new THREE.MeshStandardMaterial({ color: '#2f5f8f', roughness: .2, metalness: .1, emissive: '#10243c', emissiveIntensity: .6 })), LAKE.x, .04, LAKE.z, false);
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; add(new THREE.Mesh(new THREE.DodecahedronGeometry(.35 + Math.random() * .2, 0), M('#8d877c')), LAKE.x + Math.cos(a) * (LAKE.r + .2), .1, LAKE.z + Math.sin(a) * (LAKE.r + .2)); }
+  for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, rr = LAKE.r + .9 + Math.random(); const reed = add(new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1 + Math.random() * .6, 4), M('#7d9a5a')), LAKE.x + Math.cos(a) * rr, .6, LAKE.z + Math.sin(a) * rr); reed.rotation.z = (Math.random() - .5) * .3; }
+  const moonShine = glow(.35); moonShine.scale.set(5, 5, 1); moonShine.position.set(LAKE.x, .3, LAKE.z); scene.add(moonShine);
+  // 꽃동산: 꽃 수백 송이 (InstancedMesh = 같은 모양을 한 번에 많이 그리기)
+  const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 6, 4), new THREE.MeshStandardMaterial({ flatShading: true, roughness: .8 }), 520);
+  const m4 = new THREE.Matrix4(), col = new THREE.Color(), pal = ['#f6b3c8', '#fbe39a', '#ffffff', '#f49ab2', '#d9c2f5', '#ffd1a6'];
+  for (let i = 0; i < 520; i++) {
+    let x, z; do { x = (Math.random() - .5) * 18; z = 12 + Math.random() * 18; } while (Math.abs(x) < 1.6 || Math.hypot(x, z) > R - 2);
+    m4.makeTranslation(x, .16 + Math.random() * .1, z); fl.setMatrixAt(i, m4); fl.setColorAt(i, col.set(pal[i % pal.length]));
+  }
+  scene.add(fl);
+  // 숲속 오솔길: 나무 많이
+  for (let i = 0; i < 46; i++) {
+    let x, z; do { x = -11 - Math.random() * 20; z = (Math.random() - .5) * 22; } while (Math.abs(z) < 2.2 || Math.hypot(x, z) > R - 2);
+    tree(x, z, .8 + Math.random() * .6); treeSpots.push([x, z]);
+  }
+  // 바깥 둘레 나무
+  for (let i = 0; i < 34; i++) {
+    const a = Math.random() * 6.28, rr = R - 2 - Math.random() * 3, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    if (Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + 2) continue;
+    if (Math.abs(x) < 2.2 || Math.abs(z) < 2.2 || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 2) continue;
+    tree(x, z, .8 + Math.random() * .5); treeSpots.push([x, z]);
+  }
+  // 별빛 언덕: 푸른 등불과 하늘의 별
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2, x = Math.cos(a) * 7, z = -20 + Math.sin(a) * 7;
+    if (Math.abs(x) < 1.8) continue;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 1.3, 6), M('#3b3532')), x, .65, z);
+    add(new THREE.Mesh(new THREE.OctahedronGeometry(.18, 0), M('#e6f0ff', { emissive: '#9fc2ff', emissiveIntensity: 1.2 })), x, 1.45, z, false);
+    const s = glow(.7); s.material.color.set('#bcd4ff'); s.scale.set(1.1, 1.1, 1); s.position.set(x, 1.45, z); scene.add(s);
+  }
+  for (let i = 0; i < 140; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#dfe8ff', transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    const k = .15 + Math.random() * .25; s.scale.set(k, k, 1);
+    s.position.set((Math.random() - .5) * 70, 12 + Math.random() * 14, -10 - Math.random() * 40); scene.add(s);
+  }
+})();
+
+/* ---------- ⑨ 내가 고른 자리에 추모비 세우기 ----------
+   추모비 정보(이름, 날짜, 자리 x·z)는 db의 stones에 저장돼서
+   다른 사람이 들어와도 그 자리에 보여요. */
+const EXAMPLES = [   // 저장소를 못 쓰는 미리보기에서만 보이는 예시
+  { id: 'kongi', name: '콩이', date: '2026-11-21', kind: 'dog', fur: '#f5f1ea', img: 'kongi', x: 15.5, z: 4.2, ry: -2.2 },
+  { id: 'ex-bori', name: '보리', date: '2025-11-28', kind: 'dog', fur: '#3a332e', x: 4.2, z: 15.5, ry: 2.6, example: true },
+  { id: 'ex-nabi', name: '나비', date: '2026-11-03', kind: 'cat', fur: '#f0e6d8', x: -14, z: 4.5, ry: 1.9, example: true },
+  { id: 'ex-ttang', name: '땅콩', date: '2026-11-28', kind: 'cat', fur: '#e8a868', x: 4, z: -16, ry: -2.6, example: true },
+  { id: 'ex-som', name: '솜이', date: '2026-11-24', kind: 'rabbit', fur: '#f4efe9', x: -3.8, z: 17.5, ry: 2.9, example: true }
+];
+const TODAY = new Date(); const TODAY_MD = (TODAY.getMonth() + 1) + '-' + TODAY.getDate();
+const FUR_CHOICES = ['#f5f1ea', '#e8c58f', '#c9a27a', '#8a6a4f', '#3a332e', '#b9b2ad', '#e8a868'];
+const KIND_NAME = { dog: '강아지', cat: '고양이', rabbit: '그 외' };
+const safeFur = f => FUR_CHOICES.includes(f) || /^#[0-9a-f]{6}$/i.test(f || '') ? f : '#f5f1ea';
+function mdOf(date) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || ''); return m ? (+m[2]) + '-' + (+m[3]) : ''; }
+function dateLabel(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.date || ''); if (!m) return ''; const yrs = TODAY.getFullYear() - (+m[1]); return `${+m[1]}. ${+m[2]}. ${+m[3]}` + (mdOf(s.date) === TODAY_MD ? (yrs > 0 ? ` · 오늘 ${yrs}주기` : ' · 오늘') : ''); }
+const isToday = s => mdOf(s.date) === TODAY_MD;
+
+function portrait(p) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = ['#3b4466', '#5b4a6a', '#3e5a5a', '#6a5244'][(p.name || 'a').charCodeAt(0) % 4]; g.fillRect(0, 0, 256, 256);
+  const fur = safeFur(p.fur); g.fillStyle = fur; g.beginPath(); g.arc(128, 300, 110, 0, 7); g.fill();
+  if (p.kind === 'cat') { g.beginPath(); g.moveTo(62, 110); g.lineTo(76, 40); g.lineTo(116, 84); g.moveTo(194, 110); g.lineTo(180, 40); g.lineTo(140, 84); g.fill(); }
+  else if (p.kind === 'rabbit') { g.beginPath(); g.ellipse(100, 60, 18, 52, 0, 0, 7); g.ellipse(156, 60, 18, 52, 0, 0, 7); g.fill(); }
+  else { g.globalAlpha = .8; g.beginPath(); g.ellipse(60, 140, 26, 50, .25, 0, 7); g.ellipse(196, 140, 26, 50, -.25, 0, 7); g.fill(); g.globalAlpha = 1; }
+  g.beginPath(); g.ellipse(128, 136, 72, 66, 0, 0, 7); g.fill();
+  g.strokeStyle = '#2b2422'; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.arc(104, 128, 10, Math.PI * 1.1, Math.PI * 1.9); g.moveTo(162, 128); g.arc(152, 128, 10, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+  g.fillStyle = '#2b2422'; g.beginPath(); g.ellipse(128, 154, 9, 7, 0, 0, 7); g.fill();
+  return c;
+}
+function textTex(lines) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#e9e4da'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#3a342e'; g.textAlign = 'center';
+  g.font = '700 46px "Gowun Batang", serif'; g.fillText(lines[0].slice(0, 8), 128, 58);
+  g.font = '26px "Gowun Dodum", sans-serif'; g.fillStyle = '#6b6258'; g.fillText(lines[1], 128, 104);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+const stoneMap = new Map();   // id → {data, group, hit[], glow, candles, candleMeshes}
+const stoneHits = [];
+function stoneImage(s) {
+  if (s.img === 'kongi') return PHOTO;
+  if (typeof s.photo === 'string' && s.photo) return photoUrl(s.photo);
+  return null;
+}
+function buildStone(id, s) {
+  const g = new THREE.Group(), glowOn = isToday(s);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.95, .16, .55), M('#8f8a82')); base.position.y = .08; g.add(base);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(.78, 1.05, .14), M(glowOn ? '#f3ead8' : '#d9d4cb', glowOn ? { emissive: '#ffb860', emissiveIntensity: .25 } : {})); slab.position.y = .68; g.add(slab);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(.52, .52), new THREE.MeshBasicMaterial({ color: '#ffffff' })); pic.position.set(0, .86, .072); g.add(pic);
+  const src = stoneImage(s);
+  if (src) new THREE.TextureLoader().load(src, t => { t.encoding = THREE.sRGBEncoding; pic.material.map = t; pic.material.needsUpdate = true; }, undefined, () => { pic.material.map = new THREE.CanvasTexture(portrait(s)); pic.material.needsUpdate = true; });
+  else { const t = new THREE.CanvasTexture(portrait(s)); t.encoding = THREE.sRGBEncoding; pic.material.map = t; }
+  const md = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.date || '');
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(.6, .3), new THREE.MeshBasicMaterial({ map: textTex([s.name || '아이', md ? `${+md[2]}. ${+md[3]}` : '']) })); label.position.set(0, .4, .072); g.add(label);
+  if (s.partner) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(.8, .2), new THREE.MeshBasicMaterial({ map: boardTex(PARTNER.biz, '', '#3e4a3a') })); pl.position.set(0, .09, .28); pl.rotation.x = -.6; g.add(pl); }
+  let gl = null; if (glowOn) { gl = glow(.9); gl.scale.set(1.8, 1.8, 1); gl.position.y = .8; g.add(gl); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.position.set(s.x, 0, s.z); g.rotation.y = 0; scene.add(g);
+  const rec = { id, data: s, group: g, glow: gl, candles: 0, candleMeshes: [] };
+  [slab, pic, label].forEach(o => { o.userData.stone = rec; stoneHits.push(o); });
+  return rec;
+}
+function removeStone(rec) {
+  scene.remove(rec.group);
+  for (let i = stoneHits.length - 1; i >= 0; i--) if (stoneHits[i].userData.stone === rec) stoneHits.splice(i, 1);
+}
+function syncStones(list) {
+  const seen = new Set();
+  list.forEach(({ id, data: s }) => {
+    if (typeof s.x !== 'number' || typeof s.z !== 'number' || typeof s.name !== 'string') return;
+    s.name = s.name.slice(0, 12); seen.add(id);
+    const old = stoneMap.get(id);
+    if (old && old.data.x === s.x && old.data.z === s.z && old.data.name === s.name && old.data.photo === s.photo) { old.data = s; return; }
+    if (old) removeStone(old);
+    const rec = buildStone(id, s); if (old) { rec.candles = 0; } stoneMap.set(id, rec);
+    stoneCandle(rec, candleN.get(id) || 0);
+  });
+  for (const [id, rec] of stoneMap) if (!seen.has(id)) { removeStone(rec); stoneMap.delete(id); }
+}
+function stoneCandle(rec, count) {
+  while (rec.candleMeshes.length < Math.min(count, 8)) {
+    const k = rec.candleMeshes.length, c = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .14, 8), M('#f6efe3', { flatShading: false })); body.position.y = .07; c.add(body);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(.025, .08, 6), new THREE.MeshBasicMaterial({ color: '#ffcf7a' })); fl.position.y = .18; c.add(fl);
+    const s = glow(); s.scale.set(.4, .4, 1); s.position.y = .18; c.add(s);
+    c.position.set(-.34 + k * .1, .16, .2); rec.group.add(c); rec.candleMeshes.push(c);
+  }
+  rec.candles = count;
+}
+const candleN = new Map();   // 추모비 id → 촛불 수
+const frontOf = rec => new THREE.Vector3(rec.data.x + .6, 0, rec.data.z + 1.6);
+
+// 세울 수 있는 자리인지 검사
+function placeCheck(x, z) {
+  const d = Math.hypot(x, z);
+  if (d < 8) return '광장에는 세울 수 없어요';
+  if (Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + .5) return '업체 구역에는 세울 수 없어요';
+  if (d > R - 1.8) return '마을 끝이라 세울 수 없어요';
+  if ((Math.abs(x) < 1.8 && Math.abs(z) > 6) || (Math.abs(z) < 1.8 && Math.abs(x) > 6)) return '길 위에는 세울 수 없어요';
+  if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + .9) return '호수 안에는 세울 수 없어요';
+  for (const [tx, tz] of treeSpots) if (Math.hypot(x - tx, z - tz) < 1.1) return '나무와 너무 가까워요';
+  for (const rec of stoneMap.values()) if (Math.hypot(x - rec.data.x, z - rec.data.z) < 1.7) return '다른 추모비와 너무 가까워요';
+  return '';
+}
+const ghost = new THREE.Group();
+const ghostMat = new THREE.MeshBasicMaterial({ color: '#7be08a', transparent: true, opacity: .45, depthWrite: false });
+[[.95, .16, .55, .08], [.78, 1.05, .14, .68]].forEach(([w, h, d, y]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ghostMat); m.position.y = y; ghost.add(m); });
+ghost.visible = false; scene.add(ghost);
+let placing = false, placeSpot = null, placeErr = '';
+const placeBtn = document.getElementById('placeBtn'), placeBar = document.getElementById('placeBar'), placeMsg = document.getElementById('placeMsg');
+function updateGhost() {
+  if (!placing) return;
+  const ang = pup.rotation.y, x = pup.position.x + Math.sin(ang) * 1.8, z = pup.position.z + Math.cos(ang) * 1.8;
+  ghost.position.set(x, 0, z); ghost.rotation.y = 0;   // 추모비 앞면은 모두 같은 방향(카메라 쪽)을 봐요
+  placeErr = placeCheck(x, z);
+  ghostMat.color.set(placeErr ? '#ff7a6b' : '#7be08a');
+  placeMsg.textContent = placeErr || '이 자리에 세울 수 있어요';
+  placeSpot = { x: +x.toFixed(2), z: +z.toFixed(2), ry: +ghost.rotation.y.toFixed(3) };
+}
+function myStoneCount() { let n = 0; for (const r of stoneMap.values()) if (myUid && r.data.by === myUid) n++; return n; }
+placeBtn.onclick = () => {
+  if (myUid && myStoneCount() >= 2) { toast('추모비는 한 사람당 2개까지 세울 수 있어요'); return; }
+  placing = true; ghost.visible = true; placeBtn.hidden = true; placeBar.hidden = false; acts.hidden = true;
+  toast('강아지를 움직여 자리를 골라주세요');
+};
+document.getElementById('placeCancel').onclick = endPlacing;
+function endPlacing() { placing = false; ghost.visible = false; placeBar.hidden = true; placeBtn.hidden = false; }
+document.getElementById('placeOk').onclick = () => {
+  updateGhost(); if (placeErr) { toast(placeErr); return; }
+  placeBar.hidden = true; openSheet('place');
+};
+// 털색 고르기
+let pickFur = FUR_CHOICES[0];
+(() => {
+  const box = document.getElementById('furBox');
+  FUR_CHOICES.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', '털색 ' + (i + 1)); b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => { pickFur = c; box.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    box.appendChild(b);
+  });
+  const d = document.getElementById('stDate'); d.max = TODAY.toISOString().slice(0, 10); d.value = d.max;
+})();
+document.getElementById('placeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('stName').value.trim().slice(0, 12), date = document.getElementById('stDate').value;
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !placeSpot) return;
+  const kind = document.getElementById('stKind').value, file = document.getElementById('stFile').files[0];
+  const doc = { name, date, kind: KIND_NAME[kind] ? kind : 'dog', fur: pickFur, x: placeSpot.x, z: placeSpot.z, ry: placeSpot.ry, at: Date.now() };
+  if (placeCheck(doc.x, doc.z)) { toast(placeCheck(doc.x, doc.z)); return; }
+  try {
+    if (sb && online) {
+      await ensureAuth();
+      let photo = null;
+      if (file) { toast('사진을 올리는 중이에요…'); try { photo = await uploadPhoto(file); } catch { toast('사진은 올리지 못했어요. 그림으로 세울게요'); } }
+      const { error } = await sb.from('stones').insert({ name, passed_on: date, kind: doc.kind, fur: doc.fur, x: doc.x, z: doc.z, photo_path: photo });
+      if (error) { toast(errText(error, '지금은 추모비를 세울 수 없어요')); return; }
+      await loadStones();
+    } else {
+      const id = 'local-' + Date.now(); localStones.push({ id, data: doc }); syncStones(localStones);
+    }
+    toast(`${name}의 추모비를 세웠어요`); document.getElementById('placeForm').reset();
+    document.getElementById('stDate').value = TODAY.toISOString().slice(0, 10);
+    closeSheet(); endPlacing();
+  } catch (err) { toast(errText(err, '지금은 추모비를 세울 수 없어요')); }
+});
+/* ---------- ⑩ 업체 구역 예시: ○○ 추모 숲 (장례식장 제휴) + 꽃동산 브랜드 후원 ----------
+   제휴하면 마을 안에 업체 구역이 하나 생겨요. 모두 가상의 업체 이름이에요. */
+const partnerStones = [];
+(() => {
+  const P = PARTNER;
+  // 광장에서 이어지는 대각선 길
+  for (let i = 0; i < 6; i++) { const k = 7.6 + i * 1.5, st = add(new THREE.Mesh(new THREE.CylinderGeometry(.55, .6, .08, 7), M('#c8bfae')), k * .707 + .3, .03, k * .707 + .3); st.rotation.y = i; }
+  // 잔디 바닥과 낮은 울타리
+  add(new THREE.Mesh(new THREE.CylinderGeometry(P.r, P.r, .05, 40), M('#5f8f5a')), P.x, .025, P.z, false).receiveShadow = true;
+  for (let i = 0; i < 34; i++) {
+    const a = i / 34 * Math.PI * 2; if (Math.abs(((a - Math.PI * 1.25 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < .32) continue;   // 입구 쪽은 비움
+    add(new THREE.Mesh(new THREE.BoxGeometry(.9, .55, .35), M('#2f5d3a')), P.x + Math.cos(a) * P.r, .27, P.z + Math.sin(a) * P.r).rotation.y = -a;
+  }
+  // 입구 아치 + 간판
+  const gx = P.x - P.r * .707, gz = P.z - P.r * .707, gate = new THREE.Group();
+  [-1.2, 1.2].forEach(o => { const p = new THREE.Mesh(new THREE.BoxGeometry(.28, 2.4, .28), M('#efe8dc')); p.position.set(o, 1.2, 0); gate.add(p); });
+  const wood = M('#efe8dc');
+  const top = new THREE.Mesh(new THREE.BoxGeometry(3, .6, .18), [wood, wood, wood, wood, new THREE.MeshBasicMaterial({ map: boardTex(P.name, P.biz + '이 함께 가꾸는 숲', '#4a5a44') }), wood]);
+  top.position.y = 2.55; gate.add(top);
+  gate.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  gate.position.set(gx + .6, 0, gz + 1.2); gate.rotation.y = 0; scene.add(gate);   // 간판은 카메라 쪽(남쪽)을 봐요
+  // 자작나무 (흰 줄기)
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2 + .3, rr = P.r - 1.2; const x = P.x + Math.cos(a) * rr, z = P.z + Math.sin(a) * rr;
+    if (Math.hypot(x - gx, z - gz) < 2.5 || z > P.z - 1) continue;   // 카메라 쪽(남쪽) 나무는 시야를 가려서 뺌
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(.11, .14, 2.6, 6), M('#ece7de')); tr.position.y = 1.3; t.add(tr);
+    const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.7, 0), M('#d4b85e')); lf.position.y = 2.8; lf.scale.set(1, 1.3, 1); t.add(lf);
+    t.traverse(o => { if (o.isMesh) o.castShadow = true; }); t.position.set(x, 0, z); scene.add(t);
+  }
+  // 가운데 정자 + 장례식장이 켠 촛불
+  const pav = new THREE.Group();
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const c = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 1.9, 6), M('#8a6a4f')); c.position.set(Math.cos(a) * 1.4, .95, Math.sin(a) * 1.4); pav.add(c); }
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1, 6), M('#5b3f2e')); roof.position.y = 2.3; pav.add(roof);
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .7, 8), M('#e3dccd')); tbl.position.y = .35; pav.add(tbl);
+  for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .2, 8), M('#f6efe3', { flatShading: false })); c.position.set(-.3 + i * .15, .8, 0); pav.add(c); const g2 = glow(); g2.scale.set(.45, .45, 1); g2.position.set(-.3 + i * .15, .95, 0); pav.add(g2); }
+  pav.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); pav.position.set(P.x + 1.5, 0, P.z + 1.5); scene.add(pav);
+  const pl = new THREE.PointLight('#ffb35c', .9, 7, 2); pl.position.set(P.x + 1.5, 1.4, P.z + 1.5); scene.add(pl);
+  // 이 장례식장에서 보낸 아이들의 추모비 (예시)
+  [['초코', '2026-11-12', 'dog', '#7a4a2a'], ['미미', '2026-11-28', 'cat', '#b9b2ad'], ['두부', '2026-11-20', 'dog', '#f6f2ea'], ['레오', '2026-11-26', 'cat', '#d8d2c8'], ['하루', '2026-10-30', 'dog', '#d9a066']].forEach(([name, date, kind, fur], i) => {
+    const x = P.x - 3.2 + (i % 3) * 2, z = P.z - 1.2 + Math.floor(i / 3) * 2.6 + (i % 3 === 1 ? .6 : 0);
+    const rec = buildStone('ex-p' + i, { name, date, kind, fur, x, z, ry: 0, partner: true, example: true });
+    stoneCandle(rec, 2 + i); partnerStones.push(rec);
+  });
+  // 꽃동산 후원 현황판 (브랜드 기부 캠페인 예시)
+  const bc = document.createElement('canvas'); bc.width = 512; bc.height = 300; const bt = new THREE.CanvasTexture(bc); bt.encoding = THREE.sRGBEncoding;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, .08), [wood, wood, wood, wood, new THREE.MeshBasicMaterial({ map: bt }), wood]);
+  board.position.set(3.4, 1.3, 11); board.rotation.y = -.35; board.castShadow = true; scene.add(board);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 1.3, 6), M('#6b4a2e')), 3.4, .65, 11);
+  window.drawDonation = () => {
+    const total = altarTotal + [...stoneMap.values(), ...partnerStones].reduce((a, r) => a + r.candles, 0);
+    const g = bc.getContext('2d'); g.fillStyle = '#f7f1e4'; g.fillRect(0, 0, 512, 300); g.fillStyle = '#c96b84'; g.fillRect(0, 0, 512, 70);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 36px "Gowun Batang", serif'; g.fillText(BRAND + '가 가꾸는 꽃동산', 256, 48);
+    g.fillStyle = '#4a3a34'; g.font = '26px "Gowun Dodum", sans-serif'; g.fillText('마을에 촛불이 하나 켜질 때마다', 256, 120); g.fillText('보호소 아이들에게 사료 한 그릇을 보내요', 256, 156);
+    g.fillStyle = '#c96b84'; g.font = '700 54px "Gowun Batang", serif'; g.fillText(`지금까지 ${total.toLocaleString()}그릇`, 256, 236);
+    g.fillStyle = '#8a7a70'; g.font = '20px "Gowun Dodum", sans-serif'; g.fillText('예시 캠페인 · 가상의 브랜드', 256, 280);
+    bt.needsUpdate = true;
+  };
+  drawDonation(); setInterval(drawDonation, 3000);
+})();
+const localStones = EXAMPLES.map(s => ({ id: s.id, data: { ...s } }));
+
+// 가까이 있는 대상(제단 또는 추모비)에 따라 버튼이 바뀌어요
+let target = null;
+function updateTarget(ax, az) {
+  if (placing) { acts.hidden = true; return; }
+  let best = null, bd = 2.1;
+  for (const rec of [...stoneMap.values(), ...partnerStones]) { const d = Math.hypot(pup.position.x - rec.data.x, pup.position.z - rec.data.z); if (d < bd) { bd = d; best = rec; } }
+  target = best ? { type: 'stone', rec: best } : (Math.hypot(ax, az) <= 2.8 ? { type: 'altar' } : null);
+  acts.hidden = !target || !sheet.hidden;
+  placeBtn.hidden = placing || !sheet.hidden;
+  if (target) {
+    const st = target.type === 'stone';
+    actBtn.textContent = st ? `${target.rec.data.name}에게 촛불` : '모두의 촛불 켜기';
+    document.getElementById('openGb').hidden = !st; document.getElementById('openPh').hidden = !st;
+  }
+}
+actBtn.onclick = () => { if (!target) return; if (target.type === 'altar') lightCandle(); else lightStone(target.rec); };
+async function lightStone(rec) {
+  if (canSave(rec)) {
+    try { await ensureAuth(); const { error } = await sb.from('candles').insert({ stone_id: rec.id }); if (error) throw error; }
+    catch (e) { toast(errText(e, '지금은 촛불을 켤 수 없어요')); return; }
+    candleN.set(rec.id, (candleN.get(rec.id) || 0) + 1);
+  }
+  stoneCandle(rec, rec.candles + 1); toast(`${rec.data.name}에게 촛불을 켰어요`);
+}
+
+// 화면에서 제단이나 추모비를 누르면
+const ray = new THREE.Raycaster(), tap = new THREE.Vector2();
+canvas.addEventListener('pointerup', e => {
+  if (placing) return;
+  tap.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(tap, camera);
+  const hit = ray.intersectObjects(stoneHits.concat([altar, frame]), false)[0];
+  if (!hit) return;
+  if (hit.object.userData.stone) openSheet('gb', hit.object.userData.stone); else lightCandle();
+});
+
+/* ---------- ⑦ 2D 창: 방명록·추억 사진·지도·추모비 세우기 ----------
+   Supabase 데이터베이스 = 추모비, 방명록, 사진 목록, 촛불 (나가도 남아요)
+   Supabase 저장소(photos) = 올린 사진 파일 */
+let online = false, gbItems = [], phItems = [], phSel = 0, cur = null, unsubs = [];
+const KONGI_PHOTOS = [
+  { url: PHOTO, cap: '고개 갸웃', story: '이름을 부르면 늘 고개를 갸웃했어요.' },
+  { url: MORE.grass, cap: '첫 잔디', story: '처음 잔디를 밟은 날, 한참을 앉아 냄새를 맡았어요.' },
+  { url: MORE.blanket, cap: '담요 속', story: '겨울이면 거실 담요 속이 콩이 자리였어요.' },
+  { url: MORE.garden, cap: '마당', story: '수국 핀 마당을 귀를 펄럭이며 달렸어요.' }
+];
+const localGb = {};
+const canSave = r => sb && online && r && !r.id.startsWith('local-') && !r.id.startsWith('ex-') && r.id !== 'kongi';
+const isMine = r => r && myUid && r.data.by === myUid;
+async function loadGb(r) {
+  const { data } = await sb.from('guestbook').select('id,name,body,created_at').eq('stone_id', r.id).order('created_at', { ascending: false }).limit(50);
+  if (cur !== r) return;
+  gbItems = (data || []).map(x => ({ name: x.name, text: x.body, at: Date.parse(x.created_at) })); if (!sheet.hidden) drawGb();
+}
+async function loadPh(r) {
+  const { data } = await sb.from('photos').select('path,caption,created_at').eq('stone_id', r.id).order('created_at', { ascending: false }).limit(30);
+  if (cur !== r) return;
+  phItems = (data || []).map(x => ({ url: photoUrl(x.path), cap: x.caption || '추억 사진', story: x.caption || '' })); if (!sheet.hidden) drawPh();
+}
+function watchStone(r) {
+  gbItems = localGb[r.id] || []; phItems = []; phSel = 0;
+  if (!canSave(r)) return;
+  loadGb(r).catch(() => {}); loadPh(r).catch(() => {});
+}
+const BODIES = { gb: 'shGb', ph: 'shPh', find: 'shFind', place: 'shPlace' };
+function openSheet(tab, rec) {
+  if (rec && rec !== cur) { cur = rec; watchStone(rec); }
+  if ((tab === 'gb' || tab === 'ph') && !cur) return;
+  sheet.hidden = false; joyEl.style.display = 'none'; document.getElementById('chat').style.display = 'none';
+  const t = document.getElementById('shTitle');
+  t.textContent = tab === 'find' ? '마을 지도' : tab === 'place' ? '추모비 세우기' : `${cur.data.name}의 자리${cur.data.example ? ' (예시)' : ''}`;
+  sheet.querySelectorAll('.tab').forEach(b => { b.setAttribute('aria-pressed', b.dataset.t === tab); b.hidden = tab === 'find' || tab === 'place'; });
+  Object.entries(BODIES).forEach(([k, id]) => document.getElementById(id).hidden = tab !== k);
+  if (cur) document.getElementById('gbText').placeholder = `${cur.data.name}에게 한마디 남겨주세요`;
+  if (tab === 'gb') drawGb(); else if (tab === 'ph') drawPh(); else if (tab === 'find') drawFind();
+}
+function closeSheet() {
+  const wasPlace = !document.getElementById('shPlace').hidden;
+  sheet.hidden = true; joyEl.style.display = ''; document.getElementById('chat').style.display = '';
+  if (wasPlace && placing) placeBar.hidden = false;
+}
+document.getElementById('openGb').onclick = () => target && target.rec && openSheet('gb', target.rec);
+document.getElementById('openPh').onclick = () => target && target.rec && openSheet('ph', target.rec);
+document.getElementById('findBtn').onclick = () => openSheet('find');
+document.getElementById('shX').onclick = closeSheet;
+sheet.querySelectorAll('.tab').forEach(b => b.onclick = () => openSheet(b.dataset.t));
+sheet.addEventListener('keydown', e => e.stopPropagation());   // 글 쓸 때 강아지가 안 움직이게
+
+// 마을 지도: 누른 곳으로 순간이동
+const mapC = document.getElementById('mapC');
+function mapXY(x, z) { const s = mapC.width / (R * 2 + 2); return [mapC.width / 2 + x * s, mapC.height / 2 + z * s]; }
+function drawMap() {
+  const g = mapC.getContext('2d'), W = mapC.width, s = W / (R * 2 + 2);
+  g.clearRect(0, 0, W, W);
+  g.fillStyle = '#3f6a45'; g.beginPath(); g.arc(W / 2, W / 2, R * s, 0, 7); g.fill();
+  g.fillStyle = '#b9a27a'; g.fillRect(W / 2 - 1.2 * s, W / 2 - R * s, 2.4 * s, R * 2 * s); g.fillRect(W / 2 - R * s, W / 2 - 1.2 * s, R * 2 * s, 2.4 * s);
+  g.fillStyle = '#9d978c'; g.beginPath(); g.arc(W / 2, W / 2, 7 * s, 0, 7); g.fill();
+  g.fillStyle = '#2f5f8f'; g.beginPath(); g.arc(...mapXY(LAKE.x, LAKE.z), LAKE.r * s, 0, 7); g.fill();
+  g.font = '12px "Gowun Dodum", sans-serif'; g.textAlign = 'center';
+  ZONES.forEach(zn => { const [x, y] = mapXY(zn.x * 1.05, zn.z * 1.05 + (zn.z ? 0 : 7.5)); g.fillStyle = '#fff'; g.fillText(zn.name, x, y); });
+  g.fillStyle = '#fff3dc'; g.fillText('촛불 광장', W / 2, W / 2 + 4);
+  g.fillStyle = 'rgba(232,214,160,.35)'; g.beginPath(); g.arc(...mapXY(PARTNER.x, PARTNER.z), PARTNER.r * s, 0, 7); g.fill();
+  g.fillStyle = '#f6e7b8'; g.fillText(PARTNER.name, ...mapXY(PARTNER.x, PARTNER.z + 1));
+  for (const r of stoneMap.values()) { const [x, y] = mapXY(r.data.x, r.data.z); g.fillStyle = isToday(r.data) ? '#ffc46b' : (myUid && r.data.by === myUid ? '#ff9ab0' : '#f4ede2'); g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); }
+  const [px, py] = mapXY(pup.position.x, pup.position.z); g.fillStyle = '#ff5a5a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 5, 0, 7); g.fill(); g.stroke();
+}
+mapC.addEventListener('click', e => {
+  const b = mapC.getBoundingClientRect(), s = mapC.width / (R * 2 + 2);
+  const x = ((e.clientX - b.left) * mapC.width / b.width - mapC.width / 2) / s, z = ((e.clientY - b.top) * mapC.height / b.height - mapC.height / 2) / s;
+  if (Math.hypot(x, z) > R - 1.5 || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + .5) { toast('거기로는 갈 수 없어요'); return; }
+  pup.position.set(x, 0, z); closeSheet(); toast('이동했어요');
+});
+function drawFind() {
+  drawMap();
+  const box = document.getElementById('findList'), q = document.getElementById('findQ').value.trim(); box.textContent = '';
+  const list = [...stoneMap.values()].filter(r => !q || r.data.name.includes(q)).sort((a, b) => (isToday(b.data) - isToday(a.data)) || ((b.data.at || 0) - (a.data.at || 0)));
+  list.slice(0, 40).forEach(r => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fi';
+    const n = document.createElement('b'); n.textContent = r.data.name + (r.data.example ? ' (예시)' : '') + (myUid && r.data.by === myUid ? ' · 내 추모비' : '');
+    const zone = ZONES.reduce((a, zn) => Math.hypot(zn.x - r.data.x, zn.z - r.data.z) < Math.hypot(a.x - r.data.x, a.z - r.data.z) ? zn : a);
+    const d = document.createElement('span'); d.textContent = `${zone.name} · ${dateLabel(r.data)} · 촛불 ${r.candles}`;
+    b.append(n, d); b.onclick = () => { const f = frontOf(r); pup.position.copy(f); pup.rotation.y = Math.PI; closeSheet(); toast(`${r.data.name}의 추모비 앞이에요`); };
+    box.appendChild(b);
+  });
+  if (!box.children.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = q ? '그 이름의 추모비가 없어요' : '아직 세워진 추모비가 없어요. 첫 추모비를 세워주세요.'; box.appendChild(e); }
+}
+document.getElementById('findQ').addEventListener('input', drawFind);
+
+const timeAgo = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
+function drawGb() {
+  const list = document.getElementById('gbList'); list.textContent = '';
+  if (!gbItems.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = `아직 ${cur.data.name}에게 남겨진 글이 없어요. 첫 글을 남겨주세요.`; list.appendChild(e); return; }
+  gbItems.forEach(g => {
+    const d = document.createElement('div'); d.className = 'gb';
+    const w = document.createElement('div'); w.className = 'w';
+    const a = document.createElement('span'); a.textContent = g.name || '방문자';
+    const b = document.createElement('span'); b.textContent = g.at ? timeAgo(g.at) : '';
+    w.append(a, b); const p = document.createElement('div'); p.textContent = g.text || '';
+    d.append(w, p); list.appendChild(d);
+  });
+}
+document.getElementById('gbForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('gbName').value.trim().slice(0, 12), text = document.getElementById('gbText').value.trim().slice(0, 200);
+  if (!name || !text || !cur) return;
+  const item = { name, text, at: Date.now() };
+  if (canSave(cur)) {
+    try {
+      await ensureAuth(); const r = cur;
+      const { error } = await sb.from('guestbook').insert({ stone_id: r.id, name, body: text }); if (error) throw error;
+      document.getElementById('gbText').value = ''; toast('방명록을 남겼어요'); loadGb(r).catch(() => {});
+    } catch (err) { toast(errText(err, '지금은 글을 남길 수 없어요')); }
+  } else { (localGb[cur.id] = localGb[cur.id] || []).unshift(item); gbItems = localGb[cur.id]; drawGb(); document.getElementById('gbText').value = ''; toast('방명록을 남겼어요 · 이 화면에서만 보여요'); }
+});
+
+function allPhotos() {
+  const src = stoneImage(cur.data);
+  const base = cur.data.img === 'kongi' ? KONGI_PHOTOS : [{ url: src || portrait(cur.data).toDataURL('image/png'), cap: cur.data.name, story: src ? '추모비 사진' : '추억 사진을 올리면 여기에 걸려요.' }];
+  return base.concat(phItems);
+}
+function drawPh() {
+  const ph = allPhotos(), sel = ph[Math.min(phSel, ph.length - 1)];
+  const big = document.getElementById('phBig'); big.textContent = '';
+  const img = document.createElement('img'); img.src = sel.url; img.alt = sel.cap || '추억 사진';
+  const p = document.createElement('p'); p.textContent = sel.story || sel.cap || '';
+  big.append(img, p);
+  const grid = document.getElementById('phGrid'); grid.textContent = '';
+  ph.forEach((x, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', x.cap || '사진');
+    const im = document.createElement('img'); im.src = x.url; im.alt = '';
+    const sm = document.createElement('small'); sm.textContent = x.cap || '';
+    b.append(im, sm); b.onclick = () => { phSel = i; drawPh(); }; grid.appendChild(b);
+  });
+  document.getElementById('phUp').hidden = !(canSave(cur) && isMine(cur));
+  document.getElementById('phNote').textContent = canSave(cur) && !isMine(cur) ? '추억 사진은 추모비를 세운 분만 올릴 수 있어요.' : '';
+}
+document.getElementById('phFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !canSave(cur) || !isMine(cur)) return;
+  const cap = document.getElementById('phCap').value.trim().slice(0, 30) || '추억 사진';
+  toast('사진을 올리는 중이에요…');
+  try {
+    const r = cur, path = await uploadPhoto(f);
+    const { error } = await sb.from('photos').insert({ stone_id: r.id, path, caption: cap }); if (error) throw error;
+    document.getElementById('phCap').value = ''; toast('추억 사진을 걸었어요'); loadPh(r).catch(() => {});
+  } catch (err) { toast(errText(err, '사진을 올리지 못했어요')); }
+});
+
+const toData = r => ({ name: r.name, date: r.passed_on, kind: r.kind, fur: r.fur, img: r.img, photo: r.photo_path, x: r.x, z: r.z, example: r.example, by: r.owner, at: Date.parse(r.created_at) });
+async function loadStones() {
+  const { data, error } = await sb.from('stones').select('*').order('created_at').limit(2000);
+  if (error) throw error;
+  syncStones(data.map(r => ({ id: r.id, data: toData(r) })));
+  if (!sheet.hidden && !document.getElementById('shFind').hidden) drawFind();
+}
+async function loadCandles() {
+  const { data, error } = await sb.from('candle_counts').select('stone_id,n');
+  if (error) throw error;
+  let altar = 0; candleN.clear();
+  data.forEach(r => { if (r.stone_id) candleN.set(r.stone_id, r.n); else altar = r.n; });
+  for (const rec of stoneMap.values()) stoneCandle(rec, candleN.get(rec.id) || 0);
+  setAltar(Math.max(altar, 0), false);
+}
+(async () => {
+  const offline = () => { online = false; syncStones(localStones); document.getElementById('gbNote').textContent = '지금은 연결이 안 돼서 글과 추모비가 저장되지 않아요.'; };
+  if (!sb) { offline(); return; }
+  try { const { data: s } = await sb.auth.getSession(); if (s && s.session) myUid = s.session.user.id; } catch {}
+  try { const saved = localStorage.getItem('gbName'); if (saved) document.getElementById('gbName').value = saved.slice(0, 12); } catch {}
+  document.getElementById('gbName').addEventListener('change', e => { try { localStorage.setItem('gbName', e.target.value.trim().slice(0, 12)); } catch {} });
+  const t = setTimeout(() => { if (!online) offline(); }, 10000);
+  try { await loadStones(); online = true; clearTimeout(t); } catch { clearTimeout(t); offline(); return; }
+  try { candles.forEach(c => scene.remove(c)); candles.length = 0; await loadCandles(); } catch {}
+  // 다른 사람이 비석을 세우거나 촛불을 켜면 바로 반영
+  let reloadT = 0;
+  sb.channel('db').on('postgres_changes', { event: '*', schema: 'public', table: 'stones' }, () => { clearTimeout(reloadT); reloadT = setTimeout(() => loadStones().catch(() => {}), 400); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, p => {
+      const c = p.new || {}; if (myUid && c.owner === myUid) return;
+      if (!c.stone_id) { setAltar(altarTotal + 1, true); return; }
+      const n = (candleN.get(c.stone_id) || 0) + 1; candleN.set(c.stone_id, n); const rec = stoneMap.get(c.stone_id); if (rec) stoneCandle(rec, n);
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'guestbook' }, p => { if (cur && p.new && p.new.stone_id === cur.id) loadGb(cur).catch(() => {}); })
+    .subscribe();
+})();
+
+/* ---------- ⑥ 같이 있기: 다른 사람 강아지 + 말풍선 채팅 ----------
+   room 기능의 presence = "지금 내 상태"를 모두에게 공유하는 칸.
+   위치(x,z,방향), 털색, 마지막 한마디를 여기에 넣으면
+   지금 이 페이지를 연 모든 사람에게 실시간으로 전달돼요. 저장은 안 돼요. */
+let room = null, myName = '나';
+const others = new Map();          // peer → {pup, target, label, msgT}
+const lay = document.getElementById('lay');
+const myLabel = makeLabel(true);
+let myMsg = '', myMsgT = 0, lastSend = 0;
+
+function makeLabel(isMe) {
+  const el = document.createElement('div'); el.className = 'av';
+  el.innerHTML = '<div class="bub"></div><div class="nm"></div>';
+  el.querySelector('.nm').textContent = isMe ? '나' : '방문자';
+  lay.appendChild(el); return el;
+}
+function setBubble(el, text) { el.querySelector('.bub').textContent = text || ''; }
+const logEl = document.getElementById('log');
+function addLog(name, text) {
+  const d = document.createElement('div'), b = document.createElement('b');
+  b.textContent = name; d.appendChild(b); d.appendChild(document.createTextNode(text));
+  logEl.appendChild(d); while (logEl.children.length > 4) logEl.firstChild.remove();
+}
+function sendPos(t) {
+  if (!room || t - lastSend < .1) return; lastSend = t;
+  room.presence({ x: +pup.position.x.toFixed(2), z: +pup.position.z.toFixed(2), ry: +pup.rotation.y.toFixed(2), fur: myFur, msg: myMsg, msgT: myMsgT }).catch(() => {});
+}
+document.getElementById('chat').addEventListener('submit', e => {
+  e.preventDefault(); const inp = document.getElementById('msg'); const text = inp.value.trim().slice(0, 60); if (!text) return;
+  inp.value = ''; inp.blur(); myMsg = text; myMsgT = Date.now();
+  setBubble(myLabel, text); addLog('나', text);
+  if (room) room.presence({ msg: myMsg, msgT: myMsgT }).catch(() => {});
+  clearTimeout(myLabel._t); myLabel._t = setTimeout(() => setBubble(myLabel, ''), 7000);
+});
+// 채팅 입력 중에는 방향키가 강아지를 움직이지 않게
+document.getElementById('msg').addEventListener('keydown', e => e.stopPropagation());
+
+function nameOf(p) { const n = p.presence && p.presence.name; return Promise.resolve(typeof n === 'string' && n.trim() ? n.trim().slice(0, 12) : '방문자'); }
+function syncPeers(list) {
+  const seen = new Set();
+  list.forEach(p => {
+    if (p.sameTab || p.kind !== 'viewer') return;
+    const pr = p.presence || {}; if (typeof pr.x !== 'number') return;
+    seen.add(p.peer);
+    let o = others.get(p.peer);
+    if (!o) {
+      const fur = FURS.includes(pr.fur) ? pr.fur : '#f5f1ea';
+      o = { pup: makePup(fur), label: makeLabel(false), msgT: pr.msgT || 0, target: new THREE.Vector3(pr.x, 0, pr.z), ry: 0 };
+      o.pup.g.position.set(pr.x, 0, pr.z); others.set(p.peer, o);
+      nameOf(p).then(n => { o.name = n; o.label.querySelector('.nm').textContent = n; });
+    }
+    o.target.set(Math.max(-R, Math.min(R, pr.x)), 0, Math.max(-R, Math.min(R, pr.z)));
+    o.ry = typeof pr.ry === 'number' ? pr.ry : o.ry;
+    if (pr.msgT && pr.msgT !== o.msgT && typeof pr.msg === 'string' && pr.msg) {
+      o.msgT = pr.msgT; const text = pr.msg.slice(0, 60);
+      setBubble(o.label, text); addLog(o.name || '방문자', text);
+      clearTimeout(o.label._t); o.label._t = setTimeout(() => setBubble(o.label, ''), 7000);
+    }
+  });
+  for (const [k, o] of others) if (!seen.has(k)) { scene.remove(o.pup.g); o.label.remove(); others.delete(k); }
+  const n = others.size;
+  document.getElementById('who').textContent = n ? `지금 ${n + 1}명이 함께 있어요` : '혼자 있어요';
+}
+function updateOthers(dt, t) {
+  for (const o of others.values()) {
+    const g = o.pup.g, d = g.position.distanceTo(o.target);
+    g.position.lerp(o.target, Math.min(1, dt * 6));
+    g.rotation.y += (((o.ry - g.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * .2;
+    animPup(o.pup, d > .03, dt, t);
+  }
+}
+const tmpV = new THREE.Vector3();
+function placeLabel(el, obj) {
+  tmpV.set(obj.position.x, 1.35, obj.position.z).project(camera);
+  const vis = tmpV.z < 1;
+  el.style.display = vis ? '' : 'none';
+  if (vis) el.style.transform = `translate(${(tmpV.x * .5 + .5) * innerWidth}px,${(-tmpV.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+}
+function placeLabels() { placeLabel(myLabel, pup); for (const o of others.values()) placeLabel(o.label, o.pup.g); }
+
+// 지금 마을에 있는 사람들: 위치와 한마디만 주고받고, 저장은 안 해요
+(() => {
+  if (!sb) return;
+  const me = Math.random().toString(36).slice(2, 10);
+  const ch = sb.channel('village', { config: { presence: { key: me } } });
+  const state = {}; let last = '', timer = 0, ready = false;
+  const push = () => { timer = 0; if (!ready) return; const s = JSON.stringify(state); if (s === last) return; last = s; ch.track({ ...state }).catch(() => {}); };
+  room = { presence(patch) { Object.assign(state, patch); try { const n = localStorage.getItem('gbName'); if (n) state.name = n.slice(0, 12); } catch {} if (!timer) timer = setTimeout(push, 250); return Promise.resolve(); } };
+  const sync = () => {
+    const ps = ch.presenceState(), list = [];
+    for (const [k, arr] of Object.entries(ps)) if (k !== me && arr && arr[0]) list.push({ peer: k, kind: 'viewer', presence: arr[arr.length - 1] });
+    syncPeers(list);
+  };
+  ch.on('presence', { event: 'sync' }, sync).subscribe(s => { if (s === 'SUBSCRIBED') { ready = true; push(); } });
+})();
+
+/* ---------- ⑤ 매 프레임 움직이기 ---------- */
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 62 : 50; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+let walkT = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+
+  // 이동 입력 → 방향과 속도
+  let mx = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0) + joy.x;
+  let mz = (keys['arrowdown'] || keys['s'] ? 1 : 0) - (keys['arrowup'] || keys['w'] ? 1 : 0) + joy.y;
+  const m = Math.min(1, Math.hypot(mx, mz));
+  if (m > .08) {
+    const ang = Math.atan2(mx, mz);
+    pup.rotation.y += (((ang - pup.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * .2;   // 부드럽게 방향 전환
+    pup.position.x += Math.sin(ang) * m * 4 * dt; pup.position.z += Math.cos(ang) * m * 4 * dt;
+    walkT += dt * 12;
+  }
+  // 섬 밖으로 못 나가게 + 제단 통과 못 하게
+  const d = Math.hypot(pup.position.x, pup.position.z); if (d > R - 1) pup.position.multiplyScalar((R - 1) / d);
+  const lx = pup.position.x - LAKE.x, lz = pup.position.z - LAKE.z, ld = Math.hypot(lx, lz);
+  if (ld < LAKE.r + .4) { pup.position.x = LAKE.x + lx / ld * (LAKE.r + .4); pup.position.z = LAKE.z + lz / ld * (LAKE.r + .4); }
+  moon.position.set(pup.position.x - 8, 14, pup.position.z + 6); moon.target.position.copy(pup.position);
+  const ax = pup.position.x - ALTAR.x, az = pup.position.z - ALTAR.z;
+  if (Math.abs(ax) < 1.7 && Math.abs(az) < 1.1) pup.position.z = ALTAR.z + (az > 0 ? 1.1 : -1.1);
+
+  // 걷는 모션 + 꼬리 흔들기
+  animPup(me, m > .08, dt, t);
+  sendPos(t);
+  updateOthers(dt, t);
+  placeLabels();
+
+  // 카메라가 강아지를 뒤에서 따라감
+  camPos.set(pup.position.x, pup.position.y + 5.2, pup.position.z + 7.5);
+  camera.position.lerp(camPos, .08);
+  camLook.lerp(new THREE.Vector3(pup.position.x, .8, pup.position.z - 1.5), .12);
+  camera.lookAt(camLook);
+
+  // 제단 가까이 오면 "촛불 켜기" 버튼
+  updateTarget(ax, az);
+  updateGhost();
+  for (const r of stoneMap.values()) if (r.glow) r.glow.material.opacity = .55 + Math.sin(t * 2 + r.data.x) * .3;
+
+  // 촛불 일렁임, 새 촛불 등장, 반딧불
+  candles.forEach(c => {
+    const u = c.userData; u.t += dt;
+    if (u.pop < 1) { u.pop = Math.min(1, u.pop + dt * 3); c.scale.setScalar(.01 + u.pop * .99 + Math.sin(u.pop * Math.PI) * .3); }
+    if (!reduce) { u.flame.scale.set(1, .85 + Math.sin(u.t * 9) * .15 + Math.random() * .08, 1); u.s.material.opacity = .75 + Math.sin(u.t * 7) * .15; }
+  });
+  altarLight.intensity += (Math.sin(t * 8) * .04 + Math.random() * .03) * (reduce ? 0 : 1);
+  flies.forEach(f => { const u = f.userData; u.a += u.sp * dt; f.position.set(Math.cos(u.a) * u.r, u.y + Math.sin(t * 1.5 + u.r) * .3, Math.sin(u.a) * u.r); f.material.opacity = .5 + Math.sin(t * 3 + u.r) * .4; });
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
