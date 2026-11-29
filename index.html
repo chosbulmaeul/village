@@ -150,10 +150,24 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
 .sw[aria-pressed=true]{border-color:var(--flame);box-shadow:0 0 0 3px rgba(255,196,107,.35)}
 #mapC{width:100%;max-width:360px;justify-self:center;aspect-ratio:1;border-radius:14px;cursor:pointer}
-.zm{display:flex;gap:6px}
+.zm{display:none;gap:6px}
+@media (hover:hover) and (pointer:fine){.zm{display:flex}.who{top:calc(140px + env(safe-area-inset-top,0px))!important}}
+#goBtn,#findBtn{display:none!important}
+.menub{font-size:14px!important;padding:8px 14px!important}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mgrid button{display:grid;gap:4px;justify-items:start;text-align:left;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#20253d;color:var(--ink);font:14px "Gowun Dodum",sans-serif;padding:12px;cursor:pointer}
+.mgrid button i{font-style:normal;font-size:22px}
+.mgrid button small{color:var(--mute);font-size:12px;line-height:1.4}
+.welcome h2{font-size:21px}
+.welcome .big{display:grid;gap:8px}
+.welcome .big button{padding:15px;font-size:16px}
+.welcome .big button.sub{background:#262c48;color:var(--ink);font-weight:400}
+.welcome details{font-size:13px;color:var(--mute)}
+.welcome details summary{cursor:pointer;padding:4px 0}
+.welcome details ul{margin-top:8px}
 .zm button{width:38px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(20,24,44,.8);color:var(--ink);font:18px/1 "Gowun Dodum",sans-serif;cursor:pointer}
 .zm button:disabled{opacity:.35}
-.who{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(174px + env(safe-area-inset-top,0px));font-size:12px;color:var(--mute);pointer-events:none}
+.who{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px));font-size:12px;color:var(--mute);pointer-events:none}
 #load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:14px;background:#151a30;transition:opacity .8s}
 #load.out{opacity:0;pointer-events:none}
 #load .fl{width:14px;height:26px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffc46b 45%,#ff8a3d);box-shadow:0 0 24px 8px rgba(255,196,107,.45);animation:fk 1.4s ease-in-out infinite alternate}
@@ -179,7 +193,7 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 <body>
 
 <canvas id="c" aria-label="걸어 다닐 수 있는 3D 촛불 정원"></canvas>
-<div class="hud"><div><h1>촛불 마을</h1><p id="zoneName">촛불 광장 마을</p></div><div style="display:grid;gap:6px;justify-items:end;pointer-events:auto"><div class="count">모두의 촛불 <b id="n">3</b></div><button class="findb" id="goBtn">🚪 마을 이동</button><button class="findb" id="findBtn">지도 · 찾기</button><div class="zm"><button id="zOut" aria-label="멀리 보기 (축소)">－</button><button id="zIn" aria-label="가까이 보기 (확대)">＋</button></div></div></div>
+<div class="hud"><div><h1>촛불 마을</h1><p id="zoneName">촛불 광장 마을</p></div><div style="display:grid;gap:6px;justify-items:end;pointer-events:auto"><div class="count">모두의 촛불 <b id="n">3</b></div><button class="findb menub" id="menuBtn">☰ 메뉴</button><button class="findb" id="goBtn" hidden>🚪 마을 이동</button><button class="findb" id="findBtn" hidden>지도 · 찾기</button><div class="zm"><button id="zOut" aria-label="멀리 보기 (축소)">－</button><button id="zIn" aria-label="가까이 보기 (확대)">＋</button></div></div></div>
 <div class="acts" id="acts" hidden><button class="main" id="act">촛불 켜기</button><button id="openGb">방명록</button><button id="openPh">추억 사진</button></div>
 <section class="sheet" id="sheet" hidden aria-label="콩이의 자리">
   <div class="sh-top"><b class="stt" id="shTitle">콩이의 자리</b><button class="tab" data-t="gb">방명록</button><button class="tab" data-t="ph">추억 사진</button><button class="x" id="shX">닫기 ✕</button></div>
@@ -194,6 +208,7 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
   <div class="sh-body" id="shMem" hidden><p class="note" style="margin:0">기억의 집에는 오늘 기일을 맞은 아이들과 새로 마을에 온 아이들이 모여 있어요. 누르면 그 추모비 앞으로 가요.</p><h3 class="sec">🕯️ 오늘 기일인 아이들</h3><div class="zl" id="memToday"></div><h3 class="sec">📅 다가오는 추모식</h3><div class="zl" id="memCer"></div><h3 class="sec">🌱 새로 온 아이들</h3><div class="zl" id="memNew"></div></div>
   <div class="sh-body" id="shPost" hidden><form id="ltForm"><input id="ltTo" maxlength="12" placeholder="받는 아이 이름 (예: 콩이)" required><textarea id="ltBody" rows="5" maxlength="500" placeholder="하늘에 있는 아이에게 하고 싶은 말을 적어주세요" required></textarea><input id="ltFrom" maxlength="12" placeholder="보내는 사람 (예: 콩이 엄마)"><button class="go">하늘로 편지 보내기 ✉️</button></form><p class="note" style="margin:0">편지는 우체국에 걸려서 다른 분들도 읽을 수 있어요. 한 시간에 5통까지 보낼 수 있어요.</p><h3 class="sec">📮 하늘로 간 편지들</h3><div class="zl" id="ltList"></div></div>
   <div class="sh-body" id="shCafe" hidden><p class="note" style="margin:0">쉼터 카페예요. 지금 이 마을에 있는 분들께 귓속말이나 감정표현으로 먼저 인사해 보세요.</p><div class="zl" id="cafeList"></div></div>
+  <div class="sh-body" id="shMenu" hidden><div class="mgrid"><button type="button" data-m="go"><i>🚪</i><b>마을 이동</b><small>다른 마을로 순간이동</small></button><button type="button" data-m="find"><i>🗺️</i><b>지도 · 찾기</b><small>이름으로 추모비 찾기</small></button><button type="button" data-m="apt"><i>🏠</i><b>우리 아이 방</b><small>가족만 들어오는 방</small></button><button type="button" data-m="mem"><i>🏛️</i><b>기억의 집</b><small>오늘 기일 · 추모식</small></button><button type="button" data-m="post"><i>✉️</i><b>하늘 우체국</b><small>아이에게 편지 쓰기</small></button><button type="button" data-m="cafe"><i>☕</i><b>쉼터 카페</b><small>지금 있는 사람들</small></button></div><p class="note" style="margin:0">건물들은 광장에도 있어요. 걸어가서 문 앞에서 들어가도 돼요.</p></div>
   <div class="sh-body" id="shApt" hidden><p class="note" style="margin:0">무지개 아파트에는 아이마다 가족만 들어오는 방이 있어요. 방에서 가족끼리 이야기를 남기고, 같은 시간에 들어오면 서로 만날 수 있어요.</p><div class="zl" id="aptList"></div><h3 class="sec">🏠 우리 아이 방 만들기</h3><div class="zl" id="aptMake"></div></div>
   <div class="sh-body" id="shRoom" hidden><div id="roomInfo"></div><div class="zl" id="roomMsgs"></div><form id="roomForm" style="display:grid;gap:8px"><input id="roomName" maxlength="12" placeholder="이름 (예: 콩이 누나)" required><textarea id="roomBody" rows="2" maxlength="300" placeholder="가족에게 하고 싶은 이야기" required></textarea><button class="go">남기기</button></form></div>
   <div class="sh-body" id="shGo" hidden><p class="note" style="margin:0">가고 싶은 마을을 누르면 바로 이동해요. 마을마다 추모비를 세울 자리가 수천 개 있어요.</p><div class="zl" id="zoneList"></div></div>
@@ -218,7 +233,7 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 <button class="placeb" id="placeBtn">＋ 추모비 세우기</button>
 <div class="placebar" id="placeBar" hidden><span id="placeMsg">자리를 골라주세요</span><button id="placeCancel">취소</button><button class="ok" id="placeOk">여기로 정하기</button></div>
 <div id="joy" aria-label="이동 조이스틱"><div id="knob"></div></div>
-<form class="chat" id="chat"><button type="button" class="emo" id="emoBtn" aria-label="감정표현">😊</button><input id="msg" maxlength="60" placeholder="한마디 남기기" autocomplete="off" aria-label="채팅 입력"><button>보내기</button></form>
+<form class="chat" id="chat"><button type="button" class="emo" id="emoBtn" aria-label="감정표현">😊</button><input id="msg" maxlength="60" placeholder="한마디" autocomplete="off" aria-label="채팅 입력"><button>보내기</button></form>
 <div class="log" id="log" aria-live="polite"></div>
 <div class="wchip" id="wchip" hidden><span id="wto"></span><button type="button" id="wx" aria-label="귓속말 그만하기">✕</button></div>
 <div id="fade"></div>
@@ -230,19 +245,16 @@ html,body{height:100%;margin:0;background:#151a30;color:var(--ink);font-family:"
 <div class="who" id="who">혼자 있어요</div>
 <div id="toast" role="status"></div>
 <div id="load" role="status"><div class="fl"></div><b>촛불 마을</b><span>마을에 불을 밝히는 중이에요…</span></div>
-<div class="guide" id="guide" hidden><div>
-  <h2>촛불 마을에 오신 걸 환영해요</h2>
-  <ul>
-    <li><i>🕯️</i><span>먼저 떠난 아이를 함께 기억하는 마을이에요. 가입 없이 누구나 무료로 쓸 수 있어요.</span></li>
-    <li><i>🐾</i><span>왼쪽 아래 동그라미(PC는 방향키)로 걸어 다녀요. 두 손가락이나 휠로 멀리 볼 수 있어요.</span></li>
-    <li><i>🪦</i><span>추모비 앞에 가면 촛불을 켜고 방명록과 추억 사진을 남길 수 있어요.</span></li>
-    <li><i>＋</i><span>"추모비 세우기"로 우리 아이 자리를 마음에 드는 곳에 만들어 주세요.</span></li>
-    <li><i>🏠</i><span>무지개 아파트에서는 우리 아이 방을 만들어 가족만 초대할 수 있어요.</span></li>
-    <li><i>🏛️</i><span>광장에는 오늘 기일인 아이들을 모은 기억의 집, 하늘로 편지를 보내는 우체국, 쉼터 카페가 있어요.</span></li>
-    <li><i>🚪</i><span>"마을 이동"으로 들판·언덕·호수·숲·눈꽃·바닷가 마을에 갈 수 있어요. 다른 사람 이름을 누르면 귓속말도 돼요.</span></li>
-  </ul>
-  <p>서로를 위로하는 곳이에요. 상처가 되는 글이나 사진은 신고해 주시면 정리할게요.</p>
-  <button id="guideGo">마을로 들어가기</button>
+<div class="guide" id="guide" hidden><div class="welcome">
+  <h2>먼저 떠난 아이를 함께 기억하는 마을이에요</h2>
+  <p>가입 없이 누구나 무료예요. 우리 아이 자리를 만들고 촛불을 켜 주세요.</p>
+  <div class="big"><button id="guidePlace">🕯️ 우리 아이 추모비 세우기</button><button class="sub" id="guideGo">🐾 마을 먼저 둘러보기</button></div>
+  <details><summary>사용법 보기</summary><ul>
+    <li><i>🐾</i><span>왼쪽 아래 동그라미(PC는 방향키)로 걸어요. 두 손가락으로 멀리 볼 수 있어요.</span></li>
+    <li><i>🪦</i><span>추모비 앞에 가면 촛불을 켜고 방명록·사진을 남길 수 있어요.</span></li>
+    <li><i>☰</i><span>오른쪽 위 메뉴에 마을 이동, 우리 아이 방, 기억의 집, 우체국이 있어요.</span></li>
+  </ul></details>
+  <p>서로를 위로하는 곳이에요. 상처가 되는 글이나 사진은 신고해 주세요.</p>
 </div></div>
 <div id="err" hidden>이 기기에서는 3D를 표시할 수 없어요.</div>
 
@@ -470,6 +482,8 @@ let tt; function toast(t) { const el = document.getElementById('toast'); el.text
 const LAKE = { x: 21, z: 0, r: 5.5 };
 const PARTNER = { x: 18, z: 18, r: 7, name: '○○ 추모 숲', biz: '○○ 반려동물 장례식장' };   // 업체 구역 (예시)
 const BRAND = '○○ 펫푸드';   // 꽃동산 후원 브랜드 (예시)
+// 실제 제휴 업체가 생기기 전까지 예시 업체 구역·후원 간판은 숨겨요 (true로 바꾸면 영업용 데모가 보여요)
+const SHOW_PARTNER = /[?&]demo=partner/.test(location.search);
 // 광장 마을 건물: 서버 규칙(guard_stone)과 같은 자리·크기
 const BUILDINGS0 = [
   { key: 'mem', x: -11.5, z: -11.5, r: 5, w: 6.4, d: 4.4, name: '기억의 집' },
@@ -534,7 +548,7 @@ function sign(x, z, ry, title, sub) {
   // 바깥 둘레 나무
   for (let i = 0; i < 34; i++) {
     const a = Math.random() * 6.28, rr = R - 2 - Math.random() * 3, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-    if (Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + 2) continue;
+    if (SHOW_PARTNER && Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + 2) continue;
     if (Math.abs(x) < 2.2 || Math.abs(z) < 2.2 || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 2 || nearB0(x, z, 1.5)) continue;
     tree(x, z, .8 + Math.random() * .5); treeSpots.push([x, z]);
   }
@@ -569,6 +583,10 @@ const WORLD = [
   { id: 7, name: '우리 아이 방', desc: '', icon: '🏠', room: true, sky: '#15121f', fog: [40, 90], hemi: ['#ffe6cc', '#2a2030', .75] }
 ];
 const ZO = id => ({ x: id ? id * ZGAP : 0, z: 0 });
+// 처음에는 광장·들판·호수·눈꽃만 열고, 마을 전체 추모비 수가 모이면 차례로 열어요 (사람이 흩어져 썰렁하지 않게)
+const UNLOCK = { 0: 0, 1: 0, 3: 0, 5: 0, 2: 100, 4: 300, 6: 600 };
+let totalStones = 0;
+const zoneOpen = id => (UNLOCK[id] || 0) <= totalStones;
 let curZone = 0;
 const zoneObst = {};          // 마을 번호 → [[x, z, 반지름]] (마을 기준 좌표, 나무·호수처럼 못 세우는 곳)
 const zoneFx = {};            // 마을마다 움직이는 효과 (눈, 별 반짝임)
@@ -1078,7 +1096,7 @@ function placeCheck(x, z) {
   if (Math.abs(x - PORTAL0.x) < 2.5 && Math.abs(z - PORTAL0.z) < 2) return '마을 이동 문 앞이에요';
   if (nearB0(x, z)) return '건물 자리에는 세울 수 없어요';
   if (d < 8) return '광장에는 세울 수 없어요';
-  if (Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + .5) return '업체 구역에는 세울 수 없어요';
+  if (SHOW_PARTNER && Math.hypot(x - PARTNER.x, z - PARTNER.z) < PARTNER.r + .5) return '업체 구역에는 세울 수 없어요';
   if (d > R - 1.8) return '마을 끝이라 세울 수 없어요';
   if ((Math.abs(x) < 1.8 && Math.abs(z) > 6) || (Math.abs(z) < 1.8 && Math.abs(x) > 6)) return '길 위에는 세울 수 없어요';
   if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + .9) return '호수 안에는 세울 수 없어요';
@@ -1151,7 +1169,7 @@ document.getElementById('placeForm').addEventListener('submit', async e => {
 /* ---------- ⑩ 업체 구역 예시: ○○ 추모 숲 (장례식장 제휴) + 꽃동산 브랜드 후원 ----------
    제휴하면 마을 안에 업체 구역이 하나 생겨요. 모두 가상의 업체 이름이에요. */
 const partnerStones = [];
-(() => {
+if (SHOW_PARTNER) (() => {
   const P = PARTNER;
   // 광장에서 이어지는 대각선 길
   for (let i = 0; i < 6; i++) { const k = 7.6 + i * 1.5, st = add(new THREE.Mesh(new THREE.CylinderGeometry(.55, .6, .08, 7), M('#c8bfae')), k * .707 + .3, .03, k * .707 + .3); st.rotation.y = i; }
@@ -1303,8 +1321,8 @@ function watchStone(r) {
   if (!canSave(r)) return;
   loadGb(r).catch(() => {}); loadPh(r).catch(() => {});
 }
-const BODIES = { apt: 'shApt', room: 'shRoom', gb: 'shGb', ph: 'shPh', find: 'shFind', place: 'shPlace', go: 'shGo', mem: 'shMem', post: 'shPost', cafe: 'shCafe' };
-const SOLO = { apt: '🏠 무지개 아파트', room: '💬 가족 대화', go: '마을 이동', mem: '🏛️ 기억의 집', post: '✉️ 하늘 우체국', cafe: '☕ 쉼터 카페' };
+const BODIES = { menu: 'shMenu', apt: 'shApt', room: 'shRoom', gb: 'shGb', ph: 'shPh', find: 'shFind', place: 'shPlace', go: 'shGo', mem: 'shMem', post: 'shPost', cafe: 'shCafe' };
+const SOLO = { menu: '메뉴', apt: '🏠 무지개 아파트', room: '💬 가족 대화', go: '마을 이동', mem: '🏛️ 기억의 집', post: '✉️ 하늘 우체국', cafe: '☕ 쉼터 카페' };
 function openSheet(tab, rec) {
   if (rec && rec !== cur) { cur = rec; watchStone(rec); }
   if ((tab === 'gb' || tab === 'ph') && !cur) return;
@@ -1342,7 +1360,7 @@ function goToHash() {
   const rm = /^#r-([0-9a-f]{12,40})$/.exec(location.hash); if (rm && online) { joinByInvite(rm[1]); return true; }
   const cm = /^#c-([0-9a-f-]{36})$/.exec(location.hash); if (cm && online) { goCeremony(cm[1]); return true; }
   const m = /^#s-([0-9a-f-]{36})$/.exec(location.hash); if (m && online) { goStone(m[1]); return true; }
-  const z = /^#z-([1-6])$/.exec(location.hash); if (z && +z[1] !== curZone) { goZone(+z[1]); return true; }
+  const z = /^#z-([1-6])$/.exec(location.hash); if (z && +z[1] !== curZone && zoneOpen(+z[1])) { goZone(+z[1]); return true; }
   return false;
 }
 addEventListener('hashchange', goToHash);
@@ -1350,6 +1368,8 @@ document.getElementById('openGb').onclick = () => target && target.rec && openSh
 document.getElementById('openPh').onclick = () => target && target.rec && openSheet('ph', target.rec);
 document.getElementById('findBtn').onclick = () => openSheet('find');
 document.getElementById('goBtn').onclick = () => openSheet('go');
+document.getElementById('menuBtn').onclick = () => openSheet('menu');
+document.getElementById('shMenu').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) openSheet(b.dataset.m); });
 // 욕설은 별표로 (채팅·귓속말·방명록·편지에 모두 적용)
 const BAD = ['씨발', '시발', '씨팔', '시팔', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '개새끼', '개새', '좆', '존나', '졸라', 'ㅈㄴ', '지랄', 'ㅈㄹ', '닥쳐', '엿먹', '느금', '니애미', '니엄마', '창녀', '죽어라', '미친놈', '미친년', 'fuck', 'shit', 'bitch'];
 const BAD_RE = new RegExp(BAD.map(w => [...w].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\d_.~!*-]{0,2}')).join('|'), 'gi');
@@ -1681,13 +1701,15 @@ async function drawGo() {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'zi'; b.setAttribute('aria-current', Z.id === curZone);
       const i = document.createElement('i'); i.textContent = Z.icon;
       const m = document.createElement('span'); const nb = document.createElement('b'); nb.textContent = Z.name; const sm = document.createElement('small'); sm.textContent = Z.desc; m.append(nb, sm);
-      const e = document.createElement('em'); e.textContent = Z.id === curZone ? '지금 여기' : (zoneCounts[Z.id] ? `추모비 ${zoneCounts[Z.id].toLocaleString()}` : '새 마을');
+      const open = zoneOpen(Z.id);
+      const e = document.createElement('em'); e.textContent = Z.id === curZone ? '지금 여기' : !open ? `🔒 추모비 ${UNLOCK[Z.id]}개가 모이면 열려요` : (zoneCounts[Z.id] ? `추모비 ${zoneCounts[Z.id].toLocaleString()}` : '새 마을');
+      if (!open && Z.id !== curZone) { b.style.opacity = '.55'; b.append(i, m, e); b.onclick = () => toast(`마을에 추모비가 ${UNLOCK[Z.id]}개 모이면 열려요. 지금 ${totalStones}개`); box.appendChild(b); return; }
       b.append(i, m, e); b.onclick = () => { closeSheet(); if (Z.id !== curZone) goZone(Z.id); else { const o = ZO(Z.id); pup.position.set(o.x, 0, o.z + (Z.id ? 3 : 9)); toast('마을 입구로 왔어요'); } };
       box.appendChild(b);
     });
   };
   paint();
-  if (sb && online) { try { const { data } = await sb.from('zone_counts').select('zone,n'); zoneCounts = {}; (data || []).forEach(r => zoneCounts[r.zone] = r.n); paint(); } catch {} }
+  if (sb && online) { try { const { data } = await sb.from('zone_counts').select('zone,n'); zoneCounts = {}; (data || []).forEach(r => zoneCounts[r.zone] = r.n); totalStones = (data || []).reduce((a, r) => a + r.n, 0); paint(); } catch {} }
 }
 // 마을 이동: 잠깐 화면을 어둡게 했다가 새 마을 입구에서 시작
 async function goZone(id, opts = {}) {
@@ -1733,8 +1755,8 @@ function drawMap() {
     g.fillStyle = '#2f5f8f'; g.beginPath(); g.arc(...mapXY(LAKE.x, LAKE.z), LAKE.r * s, 0, 7); g.fill();
     ZONES.forEach(zn => { const [x, y] = mapXY(zn.x * 1.05, zn.z * 1.05 + (zn.z ? 0 : 7.5)); g.fillStyle = '#fff'; g.fillText(zn.name, x, y); });
     g.fillStyle = '#fff3dc'; g.fillText('촛불 광장', W / 2, W / 2 + 4);
-    g.fillStyle = 'rgba(232,214,160,.35)'; g.beginPath(); g.arc(...mapXY(PARTNER.x, PARTNER.z), PARTNER.r * s, 0, 7); g.fill();
-    g.fillStyle = '#f6e7b8'; g.fillText(PARTNER.name, ...mapXY(PARTNER.x, PARTNER.z + 1));
+    if (SHOW_PARTNER) { g.fillStyle = 'rgba(232,214,160,.35)'; g.beginPath(); g.arc(...mapXY(PARTNER.x, PARTNER.z), PARTNER.r * s, 0, 7); g.fill();
+    g.fillStyle = '#f6e7b8'; g.fillText(PARTNER.name, ...mapXY(PARTNER.x, PARTNER.z + 1)); }
     g.fillStyle = '#d9c2ff'; g.fillText('🚪', ...mapXY(PORTAL0.x, PORTAL0.z + .5));
     BUILDINGS0.forEach(b => { const [x, y] = mapXY(b.x, b.z); g.fillStyle = '#c9b08a'; g.fillRect(x - b.w * s / 2, y - b.d * s / 2, b.w * s, b.d * s); if (b.name) { g.fillStyle = '#fff'; g.fillText(b.name, x, y + b.d * s / 2 + 13); } });
   } else {
@@ -1896,6 +1918,7 @@ async function loadCandles() {
   const t = setTimeout(() => { if (!online) offline(); }, 10000);
   try { await loadStones(); online = true; clearTimeout(t); } catch { clearTimeout(t); offline(); return; }
   loadCeremonies().catch(() => {});
+  try { const { data } = await sb.from('zone_counts').select('zone,n'); totalStones = (data || []).reduce((a, r) => a + r.n, 0); } catch {}
   if (goToHash()) hideGuide();
   document.getElementById('zoneName').textContent = WORLD[curZone].icon + ' ' + WORLD[curZone].name;
   try { candles.forEach(c => scene.remove(c)); candles.length = 0; await loadCandles(); } catch {}
@@ -1977,7 +2000,7 @@ function startWhisper(peer, name) {
   document.getElementById('wto').textContent = `🤫 ${nm}에게 귓속말`; document.getElementById('wchip').hidden = false;
   const inp = document.getElementById('msg'); inp.placeholder = `${nm}에게만 보여요`; inp.focus();
 }
-function endWhisper() { whisperTo = null; document.getElementById('wchip').hidden = true; document.getElementById('msg').placeholder = '한마디 남기기'; }
+function endWhisper() { whisperTo = null; document.getElementById('wchip').hidden = true; document.getElementById('msg').placeholder = '한마디'; }
 document.getElementById('wx').onclick = endWhisper;
 document.getElementById('chat').addEventListener('submit', e => {
   e.preventDefault(); document.getElementById('emop').hidden = true; const inp = document.getElementById('msg'); const text = clean(inp.value.trim().slice(0, 60)); if (!text) return;
@@ -2081,6 +2104,16 @@ addEventListener('resize', resize); resize();
 let firstSeen = false; try { firstSeen = localStorage.getItem('seenGuide') === '1'; } catch {}
 function hideGuide() { document.getElementById('guide').hidden = true; try { localStorage.setItem('seenGuide', '1'); } catch {} }
 document.getElementById('guideGo').onclick = hideGuide;
+// 추모비 세우기로 바로: 빈자리 가까이로 데려가서 자리 고르기 시작
+document.getElementById('guidePlace').onclick = () => {
+  hideGuide();
+  if (!placeCheck(pup.position.x, pup.position.z - 2.2)) { placeBtn.onclick(); return; }
+  for (let r = 9; r < 30; r += 1.5) for (let a = 0; a < 6.28; a += .35) {
+    const x = Math.cos(a) * r, z = Math.sin(a) * r + 2.2;
+    if (!placeCheck(x, z - 2.2) && !placeCheck(x + 1.8, z - 2.2) && !placeCheck(x - 1.8, z - 2.2)) { pup.position.set(x, 0, z); pup.rotation.y = Math.PI; camera.position.set(x, 5.2 * zoom, z + 7.5 * zoom); placeBtn.onclick(); return; }
+  }
+  placeBtn.onclick();
+};
 requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
   document.getElementById('load').classList.add('out');
   if (!firstSeen && !/^#s-/.test(location.hash)) document.getElementById('guide').hidden = false;
