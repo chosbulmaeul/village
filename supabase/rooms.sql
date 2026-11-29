@@ -1,11 +1,10 @@
 -- 무지개 아파트: 추모비마다 가족만 들어오는 "우리 아이 방"
-create extension if not exists pgcrypto;
 
 create table if not exists public.rooms (
   id uuid primary key default gen_random_uuid(),
   stone_id uuid not null unique references public.stones(id) on delete cascade,
   title text not null check (char_length(title) between 1 and 20),
-  invite text not null unique default encode(gen_random_bytes(9), 'hex'),
+  invite text not null unique default substr(replace(gen_random_uuid()::text, '-', ''), 1, 20),
   is_demo boolean not null default false,
   owner uuid not null default auth.uid(),
   created_at timestamptz not null default now()
@@ -67,7 +66,7 @@ grant insert, delete on public.room_messages to authenticated;
 create or replace function public.room_init() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then return new; end if;
-  new.owner := auth.uid(); new.is_demo := false; new.invite := encode(gen_random_bytes(9), 'hex');
+  new.owner := auth.uid(); new.is_demo := false; new.invite := substr(replace(gen_random_uuid()::text, '-', ''), 1, 20);
   return new;
 end $$;
 drop trigger if exists room_init on public.rooms;
