@@ -8,3 +8,7 @@ begin
 end $$;
 -- 점검 중 남은 시험용 추모비 정리
 delete from public.stones where name in ('방점검', '방점검2') and zone = 2;
+
+-- 방을 만든 그 순간에도 만든 사람이 바로 볼 수 있게
+drop policy if exists "see rooms" on public.rooms;
+create policy "see rooms" on public.rooms for select to anon, authenticated using (is_demo or owner = auth.uid() or public.can_enter_room(id));

@@ -38,7 +38,7 @@ alter table public.room_members enable row level security;
 alter table public.room_messages enable row level security;
 
 drop policy if exists "see rooms" on public.rooms;
-create policy "see rooms" on public.rooms for select to anon, authenticated using (public.can_enter_room(id));
+create policy "see rooms" on public.rooms for select to anon, authenticated using (is_demo or owner = auth.uid() or public.can_enter_room(id));
 drop policy if exists "make room" on public.rooms;
 create policy "make room" on public.rooms for insert to authenticated
   with check (owner = auth.uid() and exists (select 1 from public.stones s where s.id = stone_id and s.owner = auth.uid()));
